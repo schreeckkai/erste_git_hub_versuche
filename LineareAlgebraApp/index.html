@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title id="page-title">Mathe Tutor</title>
+<link href="https://fonts.googleapis.com/css2?family=Creepster&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --brand:    #644533;
+  --black:    #111111;
+  --white:    #ffffff;
+  --offwhite: #f8f7f4;
+  --border:   #c8c4bc;
+  --muted:    #6b6560;
+  --serif:    'Times New Roman', Times, serif;
+  --brand-font: 'Creepster', cursive;
+}
+html, body { height: 100%; }
+body { font-family: var(--serif); background: var(--offwhite); color: var(--black); font-size: 17px; line-height: 1.8; }
+
+/* HEADER */
+.app-header { background: var(--white); border-bottom: 3px solid var(--black); padding: 18px 32px; text-align: center; }
+.app-header h1 { font-family: var(--brand-font); font-size: 2.4rem; color: var(--brand); letter-spacing: 0.04em; line-height: 1; }
+
+/* MAIN */
+.main { max-width: 860px; margin: 0 auto; padding: 40px 24px 80px; }
+
+/* AUFGABENLISTE */
+#screen-list { display: block; }
+.list-intro { font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 24px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+.task-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+@media (max-width: 640px) { .task-grid { grid-template-columns: 1fr; } }
+@media (min-width: 641px) and (max-width: 900px) { .task-grid { grid-template-columns: repeat(2, 1fr); } }
+.task-btn { background: var(--white); border: 1px solid var(--border); padding: 20px 16px; cursor: pointer; text-align: left; font-family: var(--serif); font-size: 0.95rem; line-height: 1.4; color: var(--black); transition: border-color 0.15s, background 0.15s; min-height: 80px; display: flex; align-items: center; }
+.task-btn:hover { border-color: var(--black); background: #f0ede8; }
+
+/* LERNPFAD */
+#screen-learn { display: none; }
+.progress-wrap { display: flex; gap: 4px; margin-bottom: 36px; }
+.prog-seg { height: 3px; flex: 1; background: var(--border); transition: background 0.3s; }
+.prog-seg.done { background: var(--black); }
+.prog-seg.active { background: var(--muted); }
+.station-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); margin-bottom: 20px; }
+
+/* CONTENT BOX */
+.content-box { background: var(--white); border: 1px solid var(--border); padding: 32px 36px; margin-bottom: 8px; }
+@media (max-width: 600px) { .content-box { padding: 20px 18px; } }
+.box-label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); margin-bottom: 14px; }
+
+/* TEXTE */
+.aufgaben-text { font-size: 1rem; line-height: 1.85; text-align: left; }
+.ziel-text { font-size: 1.05rem; font-style: italic; text-align: left; }
+
+/* SCHRITTE */
+.schritt-nr { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 4px; }
+.schritt-titel { font-weight: bold; font-size: 1.05rem; margin-bottom: 12px; }
+.schritt-warum { font-size: 0.95rem; margin-bottom: 14px; color: #333; }
+.schritt-rechnung { background: var(--offwhite); border-left: 3px solid var(--border); padding: 14px 16px; overflow-x: auto; font-size: 0.92rem; }
+
+/* FEHLER */
+.fehler-item { border-left: 3px solid #c0392b; padding: 12px 16px; background: #fef8f8; margin-bottom: 10px; font-size: 0.93rem; line-height: 1.7; }
+.fehler-item:last-child { margin-bottom: 0; }
+
+/* ÜBEN */
+.ueben-hint { font-size: 0.82rem; color: var(--muted); font-style: italic; margin-bottom: 18px; }
+.ueben-schritt { padding: 10px 14px; border: 1px solid var(--border); margin-bottom: 6px; font-weight: bold; font-size: 0.95rem; background: var(--offwhite); color: var(--muted); }
+.aufdecken-btn { width: 100%; padding: 13px; border: 1px solid var(--black); background: var(--white); font-family: var(--serif); font-size: 0.9rem; cursor: pointer; text-align: center; letter-spacing: 0.04em; transition: background 0.15s; margin-top: 16px; }
+.aufdecken-btn:hover { background: #f0ede8; }
+.loesung-hidden { display: none; margin-top: 12px; }
+.aufgedeckter-schritt { margin-bottom: 14px; padding: 16px; border: 1px solid var(--border); background: var(--white); }
+.aufgedeckter-schritt .schritt-rechnung { padding: 10px 12px; font-size: 0.85rem; }
+
+/* ERGEBNIS */
+.ergebnis-box { border: 2px solid var(--black); padding: 18px 22px; text-align: left; margin-top: 16px; font-size: 1rem; overflow-x: auto; }
+
+/* LERNKARTEN */
+.karte { border: 1px solid var(--border); margin-bottom: 8px; background: var(--white); }
+.karte-front { padding: 16px 20px; cursor: pointer; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; transition: background 0.15s; }
+.karte-front:hover { background: #f5f3ef; }
+.karte-frage { font-size: 0.95rem; line-height: 1.6; flex: 1; }
+.karte-icon { color: var(--muted); font-size: 1rem; flex-shrink: 0; margin-top: 2px; }
+.karte-back { display: none; padding: 16px 20px; border-top: 1px solid var(--border); background: var(--offwhite); font-size: 0.9rem; line-height: 1.7; }
+.karte-back.open { display: block; }
+.glueckwunsch-box { background: var(--white); border: 2px solid var(--black); padding: 40px 36px; text-align: center; }
+.glueckwunsch-icon { font-size: 2.8rem; margin-bottom: 16px; }
+.glueckwunsch-titel { font-size: 1.4rem; font-weight: bold; margin-bottom: 12px; }
+.glueckwunsch-text { font-size: 0.95rem; color: var(--muted); line-height: 1.8; }
+.abschluss-loesung { display: none; margin-top: 16px; }
+
+/* TRENNSEITE */
+.trenn-box {
+  background: var(--black);
+  color: var(--white);
+  padding: 60px 40px;
+  min-height: 260px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.trenn-titel {
+  font-family: var(--serif);
+  font-size: 1.8rem;
+  font-weight: bold;
+  letter-spacing: 0.02em;
+  margin-bottom: 24px;
+  line-height: 1.2;
+}
+.trenn-text {
+  font-size: 1rem;
+  line-height: 1.85;
+  color: #cccccc;
+  max-width: 560px;
+}
+@media (max-width: 600px) {
+  .trenn-box { padding: 40px 24px; min-height: 200px; }
+  .trenn-titel { font-size: 1.4rem; }
+}
+
+/* NAV */
+.nav-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--border); }
+.btn-weiter { padding: 11px 32px; background: var(--black); color: var(--white); border: none; font-family: var(--serif); font-size: 0.88rem; letter-spacing: 0.04em; cursor: pointer; transition: background 0.15s; }
+.btn-weiter:hover { background: #333; }
+.btn-back { background: none; border: none; font-family: var(--serif); font-size: 0.82rem; color: var(--muted); cursor: pointer; }
+.btn-back:hover { color: var(--black); }
+.btn-prev { padding: 11px 22px; background: var(--white); color: var(--black); border: 1px solid var(--border); font-family: var(--serif); font-size: 0.88rem; letter-spacing: 0.04em; cursor: pointer; transition: background 0.15s; }
+.btn-prev:hover { background: #f0ede8; border-color: var(--black); }
+
+/* KATEX */
+.katex-display { text-align: left !important; margin: 0.4em 0 !important; overflow-x: auto; display: block !important; }
+.katex-display .katex { text-align: left !important; }
+.katex-display::-webkit-scrollbar { display: none; }
+.schritt-rechnung { scrollbar-width: none; }
+.schritt-rechnung::-webkit-scrollbar { display: none; }
+</style>
+</head>
+<body>
+<header class="app-header"><h1 id="app-titel">Analysis</h1></header>
+<div class="main">
+  <div id="screen-list"></div>
+  <div id="screen-learn"></div>
+</div>
+<script>
+/* ══════════════════════════════════════════════
+   KONFIGURATION
+══════════════════════════════════════════════ */
+const APP_TITEL = "Lineare Algebra GK Q2";
+
+const AUFGABEN = [
+{
+  "thema": "Analytische Geometrie – Volumen eines Prismas",
+  "sachkontext_hinweis": "Variante basiert auf: Volumen des Frammuseums (dreieckiges Prisma aus Koordinaten). Gewählter Kontext: Aerodynamische Transportbox für ein E-Lastenrad – E-Mobilität ist alltagsnah und die geometrische Form ist technisch sehr plausibel. Der Rechenweg (Dreiecksfläche mal Höhe) bleibt absolut identisch.",
+  "aufgabentext": "Für ein neues E-Lastenrad wird eine aerodynamische Transportbox entworfen. Das Modell der Box entspricht einem dreieckigen Prisma $PQRSTU$. Die flache Rückwand der Box liegt in der y-z-Ebene und bildet ein gleichschenkliges Dreieck $PQR$ mit den Eckpunkten $P(0|0|0)$, $Q(0|8|0)$ und der Spitze $R(0|4|5)$. Die Vorderseite ist das nach vorne verschobene Dreieck $STU$. Die rechteckige Bodenfläche liegt in der x-y-Ebene, wobei der Punkt $S$ die Koordinaten $S(15|0|0)$ hat. Eine Längeneinheit (LE) im Koordinatensystem entspricht einem Dezimeter (dm) in der Wirklichkeit. Berechnen Sie das Volumen der Transportbox.",
+  "ziel": "Berechne das Volumen der prismenförmigen Box, indem du zuerst den Flächeninhalt der dreieckigen Rückwand ermittelst und diesen dann mit der Länge der Box multiplizierst.",
+  "schritte": [
+    {
+      "titel": "Flächeninhalt der dreieckigen Grundfläche bestimmen",
+      "warum": "Das Volumen eines Prismas berechnet sich immer aus Grundfläche mal Körperhöhe. Wir betrachten als Grundfläche das hintere Dreieck $PQR$. Die Grundseite $g$ liegt auf der y-Achse und reicht von $0$ bis $8$, ist also $8$ lang. Die Dreieckshöhe $h_D$ ist der höchste Punkt auf der z-Achse, was durch die z-Koordinate der Spitze $R$ gegeben ist, also $5$.",
+      "rechnung": "g = 8 \\quad \\text{und} \\quad h_D = 5 \\\\ G = \\frac{1}{2} \\cdot g \\cdot h_D \\\\ G = \\frac{1}{2} \\cdot 8 \\cdot 5 = 20"
+    },
+    {
+      "titel": "Körperhöhe ablesen und Volumen berechnen",
+      "warum": "Jetzt benötigen wir die Ausdehnung der Box nach vorne – das ist die sogenannte Körperhöhe $h_K$ des Prismas. Diese verläuft entlang der x-Achse vom Ursprung bis zum Punkt $S(15|0|0)$, weshalb sie $15$ beträgt. Schließlich multiplizieren wir die dreieckige Grundfläche mit dieser Länge, um das Gesamtvolumen zu erhalten.",
+      "rechnung": "h_K = 15 \\\\ V = G \\cdot h_K \\\\ V = 20 \\cdot 15 = 300"
+    }
+  ],
+  "endergebnis": "V = 300 \\text{ dm}^3",
+  "erklaerung": "ACHTUNG: Der Operator berechnen/herleiten verbietet die Nutzung der erweiterten WTR-Funktionalitäten. Jeder Rechenschritt muss vollständig händisch dokumentiert werden. Das bloße Ablesen eines Ergebnisses aus einem Menü oder einer Taste wird nicht gewertet. Stolperstein: Die mathematische 'Körperhöhe' des Prismas ist hier die Länge der Box entlang der x-Achse, nicht die optische Höhe des Dreiecks in z-Richtung.",
+  "beispiele": [
+    "In der Physik berechnet man das Volumen von aerodynamischen Bauteilen wie Tragflächen, die oft prismenähnlich sind. Das Volumen entscheidet direkt über das Gewicht und den Auftrieb des Flugzeugs. Ingenieure zerlegen komplexe Formen im 3D-Koordinatensystem in einfache Dreiecksprismen, um das Gesamtvolumen exakt zu bestimmen. Ein Fehler hierbei könnte bedeuten, dass das Flugzeug zu schwer für die geplanten Triebwerke wird.",
+    "In der Logistikwirtschaft ist die Berechnung von Ladevolumina bei ungewöhnlich geformten Paketen extrem wichtig. Wenn ein Transportunternehmen dreieckige Boxen für Baupläne oder Poster verschickt, muss der Platzbedarf im LKW berechnet werden. Das exakte Volumen bestimmt die Versandkosten, die dem Kunden in Rechnung gestellt werden. Ohne diese Berechnung würden LKWs ineffizient beladen werden und das Unternehmen viel Geld verlieren.",
+    "In der Medizintechnik werden Gehäuse für tragbare Rettungsgeräte oft in abgerundeten oder prismenförmigen Designs konstruiert. Das Innenvolumen muss über die Eckkoordinaten exakt berechnet werden, um sicherzustellen, dass alle Batterien und Platinen hineinpassen. Entwickler nutzen das Volumen, um den verfügbaren Hohlraum im 3D-Druck zu prüfen. Eine zu knappe Berechnung führt dazu, dass das Gerät komplett neu entworfen werden muss."
+  ],
+  "typische_fehler": [
+    "Ein sehr häufiger Fehler ist, die Höhe des Dreiecks ($h_D$) mit der Gesamtlänge des Prismas ($h_K$) zu verwechseln.",
+    "Viele Schüler vergessen bei der Berechnung der Dreiecksfläche den Faktor $\\frac{1}{2}$ und berechnen so versehentlich das Volumen eines Quaders.",
+    "Ein weiterer typischer Fehler ist, die Koordinaten falsch als Längen zu interpretieren, wenn der Ursprung nicht an einem der Eckpunkte liegt."
+  ],
+  "uebung": {
+    "aufgabentext": "Für ein Gaming-Zimmer wird ein Schallabsorber aus Schaumstoff an die Wand geklebt. Das Modell ist ein dreieckiges Prisma. Die flache Rückwand an der Wand liegt in der y-z-Ebene und bildet ein Dreieck mit $A(0|0|0)$, $B(0|10|0)$ und der Spitze $C(0|5|6)$. Das Prisma ragt entlang der x-Achse in den Raum, wobei die Vorderseite beim Punkt $D(20|0|0)$ beginnt. Eine Längeneinheit (LE) entspricht einem Zentimeter (cm). Berechnen Sie das Volumen des Schallabsorbers.",
+    "schritte": [
+      {
+        "titel": "Flächeninhalt der dreieckigen Grundfläche bestimmen"
+      },
+      {
+        "titel": "Körperhöhe ablesen und Volumen berechnen"
+      }
+    ],
+    "loesung_schritte": [
+      {
+        "titel": "Flächeninhalt der dreieckigen Grundfläche bestimmen",
+        "warum": "Wir berechnen die Fläche des Dreiecks an der Wand. Die Breite auf der y-Achse ist $10$, die Höhe auf der z-Achse ist $6$.",
+        "rechnung": "g = 10 \\quad \\text{und} \\quad h_D = 6 \\\\ G = \\frac{1}{2} \\cdot 10 \\cdot 6 = 30"
+      },
+      {
+        "titel": "Körperhöhe ablesen und Volumen berechnen",
+        "warum": "Das Prisma ragt $20$ Einheiten auf der x-Achse in den Raum – das ist die Körperhöhe. Wir multiplizieren die Grundfläche mit dieser Länge.",
+        "rechnung": "h_K = 20 \\\\ V = G \\cdot h_K \\\\ V = 30 \\cdot 20 = 600"
+      }
+    ],
+    "endergebnis": "V = 600 \\text{ cm}^3"
+  },
+  "abschlussaufgabe": {
+    "aufgabentext": "Ein Versandunternehmen nutzt spezielle dreieckige Kartons für den Transport von großen Kalendern. Das Modell des Kartons ist ein dreieckiges Prisma. Die Rückseite liegt in der y-z-Ebene und hat die Eckpunkte $P(0|0|0)$, $Q(0|12|0)$ und $R(0|6|8)$. Das Prisma erstreckt sich entlang der x-Achse nach vorne, wobei der erste Punkt der Vorderseite bei $S(50|0|0)$ liegt. Eine Längeneinheit (LE) entspricht einem Zentimeter (cm). Berechnen Sie das Volumen des Versandkartons.",
+    "sachkontext": "Wirtschaft – Logistik und Verpackung",
+    "loesung_schritte": [
+      {
+        "titel": "Flächeninhalt der dreieckigen Grundfläche bestimmen",
+        "warum": "Zuerst berechnen wir den Flächeninhalt der dreieckigen Rückseite des Kartons. Die Grundlinie reicht von $y=0$ bis $y=12$, ist also $12$ cm lang. Die Spitze $R$ liegt auf einer Höhe von $z=8$, also ist die Höhe des Dreiecks $8$ cm. Mit der Dreiecksformel ermitteln wir die Fläche.",
+        "rechnung": "g = 12 \\quad \\text{und} \\quad h_D = 8 \\\\ G = \\frac{1}{2} \\cdot 12 \\cdot 8 = 48"
+      },
+      {
+        "titel": "Körperhöhe ablesen und Volumen berechnen",
+        "warum": "Die Länge des Kartons erstreckt sich auf der x-Achse von $0$ bis zum Punkt $S$ bei $x=50$. Diese Länge ist die mathematische Körperhöhe des Prismas. Um das gesamte Volumen zu erhalten, nehmen wir einfach die Dreiecksfläche mal diese Körperhöhe.",
+        "rechnung": "h_K = 50 \\\\ V = G \\cdot h_K \\\\ V = 48 \\cdot 50 = 2400"
+      }
+    ],
+    "endergebnis": "V = 2400 \\text{ cm}^3"
+  },
+  "merkhilfe": "Um das Volumen eines Prismas zu berechnen, nutzt man immer die Formel $V = G \\cdot h_K$. Bei einem Dreiecksprisma ist die Grundfläche $G$ ein Dreieck, also $G = \\frac{1}{2} \\cdot g \\cdot h_D$. Achtung im Koordinatensystem: Die Dreieckshöhe $h_D$ und die Körperhöhe des Prismas $h_K$ verlaufen auf unterschiedlichen Achsen. Lese die Längen sorgfältig an den Koordinaten ab.",
+  "karten_vorgehen": [
+    {
+      "frage": "Wie lautet die allgemeine Formel für das Volumen eines Prismas?",
+      "antwort": "Die Formel lautet $V = G \\cdot h_K$, wobei $G$ der Flächeninhalt der Grundfläche und $h_K$ die Körperhöhe (Länge) des Prismas ist."
+    },
+    {
+      "frage": "Wie berechnest du die Grundfläche, wenn sie ein Dreieck ist?",
+      "antwort": "Mit der Dreiecksformel $G = \\frac{1}{2} \\cdot g \\cdot h_D$. $g$ ist die Grundseite und $h_D$ die dazugehörige Höhe des Dreiecks."
+    },
+    {
+      "frage": "Wie findest du die Körperhöhe $h_K$ in einem 3D-Koordinatensystem?",
+      "antwort": "Die Körperhöhe ist der Abstand zwischen der Vorder- und der Rückseite des Prismas. Liegt eine Seite in der y-z-Ebene ($x=0$), kannst du die Höhe direkt an der x-Koordinate der anderen Seite ablesen."
+    },
+    {
+      "frage": "Warum darfst du beim Operator 'berechnen' nicht einfach einen Menü-Befehl im WTR nutzen?",
+      "antwort": "Weil 'berechnen' bedeutet, dass der Lösungsweg händisch nachvollziehbar sein muss. Formel aufstellen und Werte einsetzen gehören zwingend zur Dokumentation."
+    }
+  ],
+  "karten_umformung": [
+    {
+      "frage": "Ein Dreieck hat die Eckpunkte $A(0|0|0)$ und $B(0|8|0)$. Die Spitze ist $C(0|4|6)$. Berechne den Flächeninhalt.",
+      "antwort": "Die Grundseite ist $8$ lang, die Höhe ist $6$. Der Flächeninhalt ist $G = \\frac{1}{2} \\cdot 8 \\cdot 6 = 24$."
+    },
+    {
+      "frage": "Ein Prisma hat eine Grundfläche von $G = 15$ und eine Länge entlang der x-Achse von $x=0$ bis $x=12$. Berechne das Volumen.",
+      "antwort": "Die Körperhöhe ist $h_K = 12$. Das Volumen ist $V = 15 \\cdot 12 = 180$."
+    },
+    {
+      "frage": "Warum ist es wichtig, bei der Dreiecksfläche durch $2$ zu teilen?",
+      "antwort": "Würdest du nicht durch $2$ teilen, würdest du die Fläche eines Rechtecks ($g \\cdot h$) und im Anschluss das Volumen eines Quaders berechnen, was doppelt so groß wäre."
+    },
+    {
+      "frage": "Woran erkennst du an einem Punkt $P(0|y|z)$, dass er in der y-z-Ebene liegt?",
+      "antwort": "Daran, dass seine x-Koordinate genau $0$ ist. Er ragt also weder nach vorne noch nach hinten aus der Fläche heraus."
+    }
+  ]
+}, 
+
+{
+  "thema": "Analytische Geometrie – Koordinaten ablesen",
+  "sachkontext_hinweis": "Variante basiert auf: Aufgabe 1.1 (Koordinatenbestimmung an einem Prisma mit gegebener Ebene und Punkten). Gewählter Kontext: Gaming-PC-Gehäuse – Die 3D-Geometrie an einem greifbaren Alltagsgegenstand erleichtert das räumliche Vorstellungsvermögen erheblich.",
+  "aufgabentext": "Ein modernes Gaming-PC-Gehäuse lässt sich im Modell durch ein dreieckiges Prisma $ABCDEF$ beschreiben. Die Rückseite des Gehäuses (Dreieck $DEF$) liegt bündig an der Wand in der $y$-$z$-Ebene. Die rechteckige Bodenfläche $ABED$ steht auf dem Schreibtisch in der $x$-$y$-Ebene. Bekannt sind die Spitze der Vorderseite $C(40|15|45)$ und der hintere rechte Bodenpunkt $E(0|30|0)$. Geben Sie die Koordinaten der fehlenden Eckpunkte $B$ und $F$ an.",
+  "ziel": "Ermittle die Koordinaten der Punkte $B$ und $F$ durch logisches Übertragen der Abstände zwischen der Vorder- und Rückseite des Gehäuses.",
+  "schritte": [
+    {
+      "titel": "Koordinaten von F ablesen",
+      "warum": "Der Punkt $F$ ist die Spitze der Rückseite und liegt genau parallel hinter der vorderen Spitze $C$. Da die Rückseite direkt an der Wand in der $y$-$z$-Ebene liegt, ist die $x$-Koordinate null, während Breite und Höhe identisch bleiben.",
+      "rechnung": "F_x = 0 \\\\ F_y = C_y = 15 \\\\ F_z = C_z = 45 \\\\ \\Rightarrow F(0|15|45)"
+    },
+    {
+      "titel": "Koordinaten von B ablesen",
+      "warum": "Der vordere Eckpunkt $B$ liegt genau parallel vor dem hinteren Eckpunkt $E$. Die Tiefe des Gehäuses lesen wir an der $x$-Koordinate der Spitze $C$ ab, weshalb wir diesen Wert für $B$ übernehmen.",
+      "rechnung": "B_x = C_x = 40 \\\\ B_y = E_y = 30 \\\\ B_z = E_z = 0 \\\\ \\Rightarrow B(40|30|0)"
+    }
+  ],
+  "endergebnis": "B(40|30|0) \\text{ und } F(0|15|45)",
+  "erklaerung": "Der Operator 'angeben' erfordert keine ausführlichen Rechnungen, eine logische Herleitung oder direktes Ablesen reicht völlig aus. Stolperstein: Achte genau darauf, welche Punkte auf der Vorderseite und welche auf der Rückseite liegen, um die $x$-Koordinaten nicht versehentlich zu vertauschen.",
+  "beispiele": [
+    "In der Architektur und Bauphysik werden Gebäude als dreidimensionale Modelle digitalisiert. Jeder Eckpunkt erhält eigene Koordinaten, um das Volumen und die Statik präzise zu berechnen. Wenn eine Fassade parallel zu einer anderen steht, lassen sich fehlende Punkte einfach durch Übertragen der Längen ablesen. Ohne dieses räumliche Verständnis wären dreidimensionale Simulationen von Gebäuden völlig unmöglich.",
+    "In der modernen Logistik werden riesige Lagerhallen als dreidimensionale Koordinatensysteme erfasst. Autonome Gabelstapler und Roboter navigieren mithilfe dieser exakten Koordinaten zu den jeweiligen Regalplätzen. Liegt ein Regal genau hinter einem anderen, unterscheiden sich die Plätze nur in einer einzigen Raumkoordinate. Dieses kluge System ermöglicht eine vollautomatische und fehlerfreie Auslieferung von Waren.",
+    "Bei der Computertomografie wird der menschliche Körper in dreidimensionale Schichten zerlegt. Jeder Tumor oder Knochen wird im Raum durch präzise Koordinaten eindeutig verortet. Wenn Ärzte einen Bestrahlungsplan erstellen, übertragen sie die Koordinaten von der Hautoberfläche parallel in das Innere des Körpers. Diese genaue räumliche Zuordnung ist extrem wichtig und oft lebensrettend."
+  ],
+  "typische_fehler": [
+    "Ein häufiger Fehler ist das versehentliche Vertauschen der Achsen, sodass die Verschiebung fälschlicherweise auf die $y$- oder $z$-Koordinate angewendet wird.",
+    "Viele übersehen die wichtige Information im Text, dass eine Fläche in einer bestimmten Ebene (wie der $y$-$z$-Ebene) liegt, und wissen dann nicht, dass eine Koordinate null sein muss.",
+    "Ein weiterer Fehler ist die Annahme, man müsse komplizierte Vektoren berechnen, obwohl der Operator 'angeben' lediglich ein logisches Ablesen der Werte verlangt."
+  ],
+  "uebung": {
+    "aufgabentext": "Ein neues Smart-Home-Hub hat die Form eines Prismas $ABCDEF$. Die Rückseite $DEF$ liegt an der Wand in der $y$-$z$-Ebene, der Boden $ABED$ liegt in der $x$-$y$-Ebene. Gegeben sind die vordere Spitze $C(15|6|10)$ und der hintere rechte Eckpunkt $E(0|12|0)$. Geben Sie die Koordinaten der Punkte $B$ und $F$ an.",
+    "schritte": [
+      {
+        "titel": "Koordinaten von F ablesen"
+      },
+      {
+        "titel": "Koordinaten von B ablesen"
+      }
+    ],
+    "loesung_schritte": [
+      {
+        "titel": "Koordinaten von F ablesen",
+        "warum": "Der Punkt $F$ liegt auf der Rückseite in der $y$-$z$-Ebene, weshalb seine $x$-Koordinate null sein muss. Die restlichen Koordinaten übernehmen wir direkt von der vorderen Spitze $C$.",
+        "rechnung": "F_x = 0 \\\\ F_y = C_y = 6 \\\\ F_z = C_z = 10 \\\\ \\Rightarrow F(0|6|10)"
+      },
+      {
+        "titel": "Koordinaten von B ablesen",
+        "warum": "Der Punkt $B$ liegt auf der Vorderseite und erbt daher die $x$-Koordinate der vorderen Spitze $C$. Da er parallel vor dem Punkt $E$ liegt, übernehmen wir dessen Höhe und Breite.",
+        "rechnung": "B_x = C_x = 15 \\\\ B_y = E_y = 12 \\\\ B_z = E_z = 0 \\\\ \\Rightarrow B(15|12|0)"
+      }
+    ],
+    "endergebnis": "B(15|12|0) \\text{ und } F(0|6|10)"
+  },
+  "abschlussaufgabe": {
+    "aufgabentext": "Ein Frachtcontainer am Hafen wird im Modell als Prisma $ABCDEF$ betrachtet. Die Rückwand $DEF$ liegt exakt in der $y$-$z$-Ebene. Die Bodenfläche $ABED$ ruht auf dem Asphalt in der $x$-$y$-Ebene. Bekannt sind die obere vordere Ecke $C(60|20|25)$ und die untere hintere Ecke $E(0|40|0)$. Geben Sie die Koordinaten der unteren vorderen Ecke $B$ und der oberen hinteren Ecke $F$ an.",
+    "sachkontext": "Wirtschaft – Logistik und Container",
+    "loesung_schritte": [
+      {
+        "titel": "Koordinaten von F bestimmen",
+        "warum": "Die Spitze der Rückseite $F$ liegt direkt hinter der vorderen Spitze $C$ in der $y$-$z$-Ebene. Daher setzen wir die $x$-Koordinate auf null und behalten die Werte für Breite und Höhe bei.",
+        "rechnung": "F_x = 0 \\\\ F_y = C_y = 20 \\\\ F_z = C_z = 25 \\\\ \\Rightarrow F(0|20|25)"
+      },
+      {
+        "titel": "Koordinaten von B bestimmen",
+        "warum": "Der Eckpunkt $B$ befindet sich auf der Vorderseite, weshalb er die gleiche $x$-Koordinate wie die Spitze $C$ besitzt. Seine restlichen Positionen im Raum entsprechen exakt dem hinteren Eckpunkt $E$.",
+        "rechnung": "B_x = C_x = 60 \\\\ B_y = E_y = 40 \\\\ B_z = E_z = 0 \\\\ \\Rightarrow B(60|40|0)"
+      }
+    ],
+    "endergebnis": "B(60|40|0) \\text{ und } F(0|20|25)"
+  },
+  "merkhilfe": "Liegt eine Fläche in der $y$-$z$-Ebene, ist die $x$-Koordinate aller Punkte auf dieser Fläche $0$. Bei geraden Prismen, die parallel zu den Koordinatenachsen liegen, unterscheiden sich die vorderen und hinteren Eckpunkte nur in der Koordinate der Längsachse. Die anderen beiden Koordinaten bleiben gleich. Der Operator 'angeben' bedeutet: Anschauen, logisch kombinieren, aufschreiben – ohne große Rechnung.",
+  "karten_vorgehen": [
+    {
+      "frage": "Was bedeutet es, wenn ein Punkt in der $y$-$z$-Ebene liegt?",
+      "antwort": "Es bedeutet, dass der Punkt keine Ausdehnung nach vorne oder hinten hat, also seine $x$-Koordinate genau $0$ ist."
+    },
+    {
+      "frage": "Wie findet man fehlende Koordinaten bei einem Prisma, das parallel zu den Achsen liegt?",
+      "antwort": "Man vergleicht Punkte auf der Vorder- und Rückseite, da sich diese nur in der Tiefe (meist $x$-Koordinate) unterscheiden, während Höhe und Breite gleich bleiben."
+    },
+    {
+      "frage": "Warum übernimmt Punkt $B$ die $x$-Koordinate von Punkt $C$?",
+      "antwort": "Da $B$ und $C$ beide auf der komplett geraden Vorderseite des Prismas liegen, haben sie exakt denselben Abstand zur Rückwand."
+    },
+    {
+      "frage": "Was verlangt der Operator 'angeben' in einer Mathe-Klausur?",
+      "antwort": "Er verlangt nur das Notieren des finalen Ergebnisses durch logisches Überlegen oder Ablesen, ohne dass eine mathematische Rechnung aufgeschrieben werden muss."
+    }
+  ],
+  "karten_umformung": [
+    {
+      "frage": "Ein Prisma hat die vordere Spitze $P(10|5|8)$ und liegt hinten an der Wand in der $y$-$z$-Ebene. Wie lautet die hintere Spitze $Q$?",
+      "antwort": "Da die Rückseite komplett in der $y$-$z$-Ebene liegt, ist die $x$-Koordinate $0$, also ist $Q(0|5|8)$."
+    },
+    {
+      "frage": "Der hintere Bodenpunkt ist $R(0|20|0)$, die Vorderseite hat den Wert $x=10$. Wie lautet der vordere Bodenpunkt $S$?",
+      "antwort": "Der Punkt $S$ liegt parallel vor $R$, übernimmt also dessen $y$- und $z$-Werte und bekommt die vordere $x$-Koordinate, also $S(10|20|0)$."
+    },
+    {
+      "frage": "Welcher Punkt entsteht, wenn man $A(5|2|1)$ um $3$ Einheiten parallel in negative $x$-Richtung verschiebt?",
+      "antwort": "Man zieht $3$ von der $x$-Koordinate ab, während der Rest gleich bleibt. Der neue Punkt lautet also $A'(2|2|1)$."
+    },
+    {
+      "frage": "Ein flaches Rechteck auf dem Boden hat die Ecken $(0|0|0)$ und $(10|5|0)$. Welche zwei weiteren Ecken gibt es?",
+      "antwort": "Die fehlenden Ecken kombinieren einfach die Koordinaten der gegenüberliegenden Seiten, also lauten sie $(10|0|0)$ und $(0|5|0)$."
+    }
+  ]
+},
+
+{
+  "thema": "Analytische Geometrie – Spurpunkt (Schnittpunkt Gerade mit Ebene)",
+  "sachkontext_hinweis": "Variante basiert auf: Schattenpunktberechnung eines Gebäudepunktes (Frammuseum) auf der x-y-Ebene mit einem gegebenen Sonnenvektor. Gewählter Kontext: Laserstrahl auf einem Musikfestival. Dies macht die 3D-Geometrie für Schüler durch ein greifbares Event-Szenario anschaulicher und die Berechnung eines Lichtstrahls sehr plausibel.",
+  "aufgabentext": "Auf der Bühne eines Musikfestivals ist ein Laserpointer installiert. Der Ausgangspunkt des Lasers befindet sich im Punkt $C(10 | 5 | 10)$ (alle Koordinaten in Metern). Der Laser strahlt gebündeltes Licht in Richtung des Vektors $\\vec{v} = \\begin{pmatrix} 1 \\\\ 0{,}2 \\\\ -2 \\end{pmatrix}$ ab. Berechnen Sie die Koordinaten des Punktes $L$, an dem der Laserstrahl auf den flachen Erdboden (x-y-Ebene) trifft.",
+  "ziel": "Finde den Punkt auf dem Fußboden, an dem der Laser auftrifft, indem du den Schnittpunkt der Laser-Geraden mit der x-y-Ebene berechnest.",
+  "schritte": [
+    {
+      "titel": "Geradengleichung aufstellen",
+      "warum": "Der Laserstrahl verläuft geradlinig. Wir modellieren ihn als eine Gerade im 3D-Raum. Als Stützpunkt nehmen wir den Startpunkt $C$ des Lasers, und als Richtungsvektor nutzen wir die gegebene Strahlrichtung $\\vec{v}$.",
+      "rechnung": "g: \\vec{x} = \\begin{pmatrix} 10 \\\\ 5 \\\\ 10 \\end{pmatrix} + r \\cdot \\begin{pmatrix} 1 \\\\ 0{,}2 \\\\ -2 \\end{pmatrix}"
+    },
+    {
+      "titel": "Bedingung für die x-y-Ebene ansetzen",
+      "warum": "Der Erdboden ist in unserem Modell die x-y-Ebene. Alle Punkte auf dieser flachen Ebene haben die Eigenschaft, dass ihre Höhe null ist – also ist ihre z-Koordinate genau $0$. Wir nehmen die z-Zeile unserer Geradengleichung und setzen sie gleich $0$, um den Parameter $r$ zu finden.",
+      "rechnung": "10 + r \\cdot (-2) = 0 \\quad | {+2r} \\\\ 2r = 10 \\quad | {:2} \\\\ r = 5"
+    },
+    {
+      "titel": "Auftreffpunkt $L$ berechnen",
+      "warum": "Jetzt wissen wir, dass wir genau $5$ Schritte in Richtung des Vektors gehen müssen, um den Boden zu erreichen. Wir setzen unseren gefundenen Parameter $r=5$ zurück in die Geradengleichung ein, um die genauen x- und y-Koordinaten des Punktes $L$ auszurechnen.",
+      "rechnung": "\\vec{OL} = \\begin{pmatrix} 10 \\\\ 5 \\\\ 10 \\end{pmatrix} + 5 \\cdot \\begin{pmatrix} 1 \\\\ 0{,}2 \\\\ -2 \\end{pmatrix} \\\\ \\vec{OL} = \\begin{pmatrix} 10 + 5 \\cdot 1 \\\\ 5 + 5 \\cdot 0{,}2 \\\\ 10 + 5 \\cdot (-2) \\end{pmatrix} \\\\ \\vec{OL} = \\begin{pmatrix} 15 \\\\ 6 \\\\ 0 \\end{pmatrix}"
+    }
+  ],
+  "endergebnis": "L(15 | 6 | 0)",
+  "erklaerung": "ACHTUNG: Der Operator berechnen/herleiten verbietet die Nutzung der erweiterten WTR-Funktionalitäten. Jeder Rechenschritt muss vollständig händisch dokumentiert werden. Das bloße Ablesen eines Ergebnisses aus einem Menü oder einer Taste wird nicht gewertet. Stolperstein: Achte darauf, die richtige Koordinate gleich Null zu setzen – bei der x-y-Ebene ist es zwingend die z-Koordinate.",
+  "beispiele": [
+    "In der Filmproduktion und Computergrafik nutzt man diese Technik beim sogenannten Raytracing. Lichtstrahlen von einer virtuellen Lichtquelle werden als Vektoren simuliert, um zu berechnen, wo genau sie auf ein 3D-Objekt treffen. Der Schnittpunkt entscheidet darüber, ob ein Pixel hell oder dunkel dargestellt wird. Solche Spurpunktberechnungen sorgen für extrem realistische Schatten und Reflexionen in modernen Videospielen.",
+    "In der Architektur und Solarplanung berechnet man auf diese Weise den genauen Schattenwurf von Gebäuden. Sonnenstrahlen werden zu verschiedenen Tageszeiten als Richtungsvektoren modelliert, um den Verlauf der Schatten auf dem Boden zu simulieren. Der ermittelte Schnittpunkt mit der Bodenebene zeigt exakt, wie lang der Schatten ist. Das hilft Architekten dabei, Solaranlagen optimal auszurichten und eine unerwünschte Verschattung zu vermeiden.",
+    "In der Medizintechnik werden bei der Bestrahlung von Tumoren hochpräzise Laser- und Teilchenstrahlen ausgerichtet. Die Flugbahn der Strahlen wird im Computer als vektorielle Gerade dargestellt, um den genauen Eintrittspunkt am Körpergewebe zu berechnen. Die jeweilige Schnittebene entspricht dabei der Hautoberfläche des Patienten. Nur durch extrem genaue Schnittpunktberechnungen kann das gesunde Gewebe geschont und der Tumor gezielt getroffen werden."
+  ],
+  "typische_fehler": [
+    "Ein häufiger Fehler ist, die falsche Koordinate gleich null zu setzen – zum Beispiel irrtümlich die x-Koordinate statt der z-Koordinate für die x-y-Ebene zu verwenden.",
+    "Viele Schüler verrechnen sich leicht beim endgültigen Einsetzen des Parameters $r$ in die Geradengleichung, besonders wenn negative Vorzeichen im Richtungsvektor stehen.",
+    "Ein weiterer typischer Fehler ist es, den Richtungsvektor fälschlicherweise als Ortsvektor des Aufpunktes zu verwenden und somit eine komplett verkehrte Geradengleichung aufzustellen."
+  ],
+  "uebung": {
+    "aufgabentext": "Bei einer Drohnenshow leuchtet eine Drohne von der Position $D(8 | 12 | 15)$ mit einem Laser-Scheinwerfer auf den Boden. Der Lichtstrahl verläuft geradlinig in Richtung $\\vec{u} = \\begin{pmatrix} -2 \\\\ 1 \\\\ -3 \\end{pmatrix}$. Berechnen Sie den Punkt $P$, an dem das Licht auf den flachen Erdboden (x-y-Ebene) trifft.",
+    "schritte": [
+      {
+        "titel": "Geradengleichung aufstellen"
+      },
+      {
+        "titel": "Bedingung für die x-y-Ebene ansetzen"
+      },
+      {
+        "titel": "Auftreffpunkt berechnen"
+      }
+    ],
+    "loesung_schritte": [
+      {
+        "titel": "Geradengleichung aufstellen",
+        "warum": "Wir modellieren den Lichtstrahl der Drohne als Gerade. Der Ortsvektor von $D$ ist unser Stützvektor, $\\vec{u}$ ist unser Richtungsvektor.",
+        "rechnung": "g: \\vec{x} = \\begin{pmatrix} 8 \\\\ 12 \\\\ 15 \\end{pmatrix} + r \\cdot \\begin{pmatrix} -2 \\\\ 1 \\\\ -3 \\end{pmatrix}"
+      },
+      {
+        "titel": "Bedingung für die x-y-Ebene ansetzen",
+        "warum": "Der Erdboden ist die x-y-Ebene, dort gilt immer $z = 0$. Wir nehmen die dritte Zeile unserer Geradengleichung und setzen sie gleich null.",
+        "rechnung": "15 + r \\cdot (-3) = 0 \\quad | {+3r} \\\\ 3r = 15 \\quad | {:3} \\\\ r = 5"
+      },
+      {
+        "titel": "Auftreffpunkt berechnen",
+        "warum": "Wir setzen $r = 5$ in die Geradengleichung ein, um die gesuchten Koordinaten von $P$ auf dem Erdboden zu berechnen.",
+        "rechnung": "\\vec{OP} = \\begin{pmatrix} 8 \\\\ 12 \\\\ 15 \\end{pmatrix} + 5 \\cdot \\begin{pmatrix} -2 \\\\ 1 \\\\ -3 \\end{pmatrix} \\\\ \\vec{OP} = \\begin{pmatrix} 8 - 10 \\\\ 12 + 5 \\\\ 15 - 15 \\end{pmatrix} = \\begin{pmatrix} -2 \\\\ 17 \\\\ 0 \\end{pmatrix}"
+      }
+    ],
+    "endergebnis": "P(-2 | 17 | 0)"
+  },
+  "abschlussaufgabe": {
+    "aufgabentext": "In einem Computergrafik-Programm feuert eine virtuelle Kamera aus dem Punkt $K(4 | -2 | 8)$ einen Test-Sichtstrahl in Richtung des Vektors $\\vec{w} = \\begin{pmatrix} 3 \\\\ 4 \\\\ -2 \\end{pmatrix}$, um den Boden der 3D-Szene zu scannen. Berechnen Sie die exakten Koordinaten des Punktes $S$, an dem der Sichtstrahl auf den Boden (x-y-Ebene) trifft.",
+    "sachkontext": "Technologie – Computergrafik (Raytracing)",
+    "loesung_schritte": [
+      {
+        "titel": "Geradengleichung aufstellen",
+        "warum": "Um die Flugbahn des Sichtstrahls mathematisch zu fassen, stellen wir eine Geradengleichung auf. Der Startpunkt $K$ der Kamera liefert uns den Stützvektor. Die Blickrichtung $\\vec{w}$ ist unser Richtungsvektor.",
+        "rechnung": "g: \\vec{x} = \\begin{pmatrix} 4 \\\\ -2 \\\\ 8 \\end{pmatrix} + t \\cdot \\begin{pmatrix} 3 \\\\ 4 \\\\ -2 \\end{pmatrix}"
+      },
+      {
+        "titel": "Bedingung für die x-y-Ebene ansetzen",
+        "warum": "Wir suchen den Schnittpunkt mit dem Boden, also der x-y-Ebene. Für jeden Punkt auf diesem Boden gilt, dass seine Höhe null ist ($z = 0$). Wir ziehen die z-Zeile aus der Gerade heraus und setzen sie gleich null.",
+        "rechnung": "8 + t \\cdot (-2) = 0 \\quad | {+2t} \\\\ 2t = 8 \\quad | {:2} \\\\ t = 4"
+      },
+      {
+        "titel": "Schnittpunkt $S$ berechnen",
+        "warum": "Der Parameter $t = 4$ verrät uns, dass der Strahl $4$ Schritte benötigt, um den Boden zu treffen. Wir setzen diese $4$ in unsere anfängliche Gerade ein und rechnen die finalen Koordinaten komponentenweise aus.",
+        "rechnung": "\\vec{OS} = \\begin{pmatrix} 4 \\\\ -2 \\\\ 8 \\end{pmatrix} + 4 \\cdot \\begin{pmatrix} 3 \\\\ 4 \\\\ -2 \\end{pmatrix} \\\\ \\vec{OS} = \\begin{pmatrix} 4 + 12 \\\\ -2 + 16 \\\\ 8 - 8 \\end{pmatrix} = \\begin{pmatrix} 16 \\\\ 14 \\\\ 0 \\end{pmatrix}"
+      }
+    ],
+    "endergebnis": "S(16 | 14 | 0)"
+  },
+  "merkhilfe": "Um den Schnittpunkt einer Geraden mit einer Koordinatenebene (Spurpunkt) zu finden, gehst du in vier Schritten vor: 1. Stelle die vollständige Geradengleichung auf. 2. Setze die fehlende Koordinate der Ebene gleich null (z. B. $z=0$ für die x-y-Ebene, $x=0$ für die y-z-Ebene). 3. Löse die so entstandene Zeilen-Gleichung nach dem Parameter auf. 4. Setze diesen Parameter in die Geradengleichung ein, um den gesuchten Punkt endgültig auszurechnen.",
+  "karten_vorgehen": [
+    {
+      "frage": "Wie berechnet man allgemein den Schnittpunkt einer Geraden mit der x-y-Ebene?",
+      "antwort": "Nimm die z-Koordinate der Geradengleichung und setze sie gleich null. Löse die Gleichung nach dem Parameter auf und setze das Ergebnis zurück in die Gerade ein."
+    },
+    {
+      "frage": "Was ist die besondere mathematische Eigenschaft der x-y-Ebene?",
+      "antwort": "Die x-y-Ebene entspricht dem flachen Boden. Jeder Punkt, der exakt auf dieser Ebene liegt, hat keine Höhe – also gilt dort immer $z = 0$."
+    },
+    {
+      "frage": "Wie modelliert man einen Lichtstrahl oder Laser in der Vektorgeometrie?",
+      "antwort": "Ein Lichtstrahl wird idealerweise als Gerade modelliert. Die Position der Lichtquelle bildet den Stützvektor, und die Ausbreitungsrichtung bildet den Richtungsvektor."
+    },
+    {
+      "frage": "Was erfordert der Operator 'berechnen' bei dieser Aufgabe in einer Prüfung?",
+      "antwort": "Der Rechenweg muss händisch und Schritt für Schritt nachvollziehbar aufgeschrieben werden. Der Taschenrechner darf hier nur als Hilfsmittel für einfache Nebenrechnungen dienen."
+    }
+  ],
+  "karten_umformung": [
+    {
+      "frage": "Löse die Gleichung $10 - 2r = 0$ nach $r$ auf.",
+      "antwort": "Bringe $2r$ auf die andere Seite: $10 = 2r$. Teile anschließend durch 2, das ergibt $r = 5$."
+    },
+    {
+      "frage": "Berechne den Punkt: $\\begin{pmatrix} 10 \\\\ 5 \\\\ 10 \\end{pmatrix} + 5 \\cdot \\begin{pmatrix} 1 \\\\ 0{,}2 \\\\ -2 \\end{pmatrix}$.",
+      "antwort": "Komponentenweise rechnen: $\\begin{pmatrix} 10+5 \\\\ 5+1 \\\\ 10-10 \\end{pmatrix} = \\begin{pmatrix} 15 \\\\ 6 \\\\ 0 \\end{pmatrix}$."
+    },
+    {
+      "frage": "Welche Koordinate ist bei einem Schnittpunkt mit der x-z-Ebene immer null?",
+      "antwort": "Die y-Koordinate ist hier null. Jeder Punkt auf der x-z-Ebene hat immer die Form $(x | 0 | z)$."
+    },
+    {
+      "frage": "Bestimme den Spurpunkt von $g: \\vec{x} = \\begin{pmatrix} 0 \\\\ 0 \\\\ 4 \\end{pmatrix} + r \\cdot \\begin{pmatrix} 1 \\\\ 1 \\\\ -1 \\end{pmatrix}$ in der x-y-Ebene.",
+      "antwort": "Für die x-y-Ebene gilt $z = 0$. Das liefert $4 - r = 0$, also ist $r = 4$. Setzt man dies ein, ergibt sich $S(4 | 4 | 0)$."
+    }
+  ]
+},
+
+{
+  "thema": "Analytische Geometrie – Schattenwurf und Schnittpunkte",
+  "sachkontext_hinweis": "Variante basiert auf: Aufgabe 2.2 – Schattenwurf eines Gebäudes prüfen (Geradengleichung aufstellen, Schnittpunkt mit Koordinatenebene prüfen). Gewählter Kontext: Balkonkraftwerk/Solarpanel – erneuerbare Energien sind für Schüler hochaktuell und veranschaulichen die dreidimensionale Geradenrechnung sehr greifbar.",
+  "aufgabentext": "Eine Familie betreibt ein kleines Solarpanel auf ihrem Balkon, dessen Zentrum im Modell durch den Punkt $P(20|5|1)$ beschrieben wird (eine Längeneinheit entspricht einem Meter). Gegenüber, direkt in der y-z-Ebene (also bei $x=0$), steht ein massiver Wohnblock mit einer maximalen Gebäudehöhe von $25$ Metern. Zu einem bestimmten Zeitpunkt fallen die Sonnenstrahlen in Richtung des Vektors $\\vec{v} = \\begin{pmatrix} 1 \\\\ 0{,}5 \\\\ -3 \\end{pmatrix}$. Begründen Sie rechnerisch, dass das Solarpanel zu diesem Zeitpunkt nicht im Schatten des Wohnblocks liegt.",
+  "ziel": "Zeige, dass der Lichtstrahl auf dem Weg von der Sonne zum Solarpanel in einer Höhe verläuft, die deutlich über den $25$ Metern des Wohnblocks liegt.",
+  "schritte": [
+    {
+      "titel": "Geradengleichung des Lichtstrahls aufstellen",
+      "warum": "Um den Weg des Lichts zu untersuchen, gehen wir vom Solarpanel bei $P$ virtuell rückwärts zur Sonne. Dazu nehmen wir den Ortsvektor von $P$ als Startpunkt. Da die Sonne in Richtung $\\vec{v}$ scheint, müssen wir für den Rückweg den Gegenvektor $-\\vec{v}$ als Richtungsvektor nehmen.",
+      "rechnung": "g: \\vec{x} = \\begin{pmatrix} 20 \\\\ 5 \\\\ 1 \\end{pmatrix} + t \\cdot \\begin{pmatrix} -1 \\\\ -0{,}5 \\\\ 3 \\end{pmatrix} \\quad \\text{für } t > 0"
+    },
+    {
+      "titel": "Schnittpunkt mit der Gebäudeebene bestimmen",
+      "warum": "Der Wohnblock steht in der y-z-Ebene. Das ist wie eine unsichtbare Wand im Raum, bei der alle Punkte die x-Koordinate $0$ haben. Wir setzen also die x-Zeile unserer Geradengleichung gleich null, um herauszufinden, für welches $t$ der Lichtstrahl genau über dieser Wand steht.",
+      "rechnung": "20 - 1t = 0 \\quad | {+t} \\\\ t = 20"
+    },
+    {
+      "titel": "Höhe des Lichtstrahls überprüfen",
+      "warum": "Jetzt wollen wir wissen, wie hoch der Lichtstrahl an dieser Stelle ist. Wir setzen unser gefundenes $t = 20$ in die z-Zeile der Geradengleichung ein. Wenn das Ergebnis größer als die maximale Gebäudehöhe von $25$ Metern ist, blockiert das Haus die Sonne nicht.",
+      "rechnung": "z = 1 + 20 \\cdot 3 \\\\ z = 1 + 60 \\\\ z = 61 \\\\ 61 > 25 \\Rightarrow \\text{Strahl verläuft über dem Wohnblock}"
+    }
+  ],
+  "endergebnis": "\\text{Da der Lichtstrahl die y-z-Ebene in } 61 \\text{ m Höhe kreuzt, wirft das } 25 \\text{ m hohe Gebäude keinen Schatten auf das Panel.}",
+  "erklaerung": "Der Operator 'begründen' verlangt einen nachvollziehbaren mathematischen Nachweis, der logisch interpretiert wird. Ein WTR-Menü ist hierfür nicht erforderlich. Stolperstein: Um vom Zielpunkt zurück zur Lichtquelle zu gehen, muss zwingend der Gegenvektor der Strahlrichtung verwendet werden.",
+  "beispiele": [
+    "In der modernen Stadtplanung wird der Schattenwurf von geplanten Hochhäusern im 3D-Modell simuliert. Architekten berechnen mit Vektoren den Verlauf der Sonnenstrahlen zu verschiedenen Jahreszeiten. So wird sichergestellt, dass benachbarte Häuser oder öffentliche Parks nicht permanent im Dunkeln liegen. Ohne diese geometrischen Berechnungen gäbe es in Großstädten massive Probleme mit fehlendem Tageslicht.",
+    "Betreiber großer Solarparks nutzen Vektorrechnung, um die Abstände zwischen den einzelnen Modulreihen exakt zu planen. Die vordere Reihe darf bei tief stehender Sonne keinen Schatten auf die hintere Reihe werfen. Durch das Berechnen von Schnittpunkten mit gedachten Ebenen wird der Platzbedarf optimiert. Ein Rechenfehler würde hier den Stromertrag und damit den Gewinn enorm verringern.",
+    "Bei der Strahlentherapie in der Krebsbehandlung wird der Weg eines Laserstrahls exakt als Gerade im Raum modelliert. Ärzte müssen sicherstellen, dass auf dem direkten Weg zum Tumor keine lebenswichtigen Organe getroffen werden. Die Berechnung prüft, ob der Strahl in einem unbedenklichen Bereich bleibt. Eine präzise geometrische Planung rettet in diesem Fall direkt Menschenleben."
+  ],
+  "typische_fehler": [
+    "Ein häufiger Fehler ist, den Vektor $\\vec{v}$ unverändert als Richtungsvektor für den Weg zur Sonne einzusetzen, statt das Vorzeichen zum Gegenvektor $-\\vec{v}$ umzudrehen.",
+    "Viele setzen aus Versehen die z-Koordinate gleich null statt der x-Koordinate, obwohl die y-z-Ebene gesucht war, bei der das Gebäude steht.",
+    "Ein weiterer Fehler ist, am Ende das Ergebnis für die Höhe (hier 61) stehen zu lassen, ohne es mit der Gebäudehöhe zu vergleichen und einen begründenden Antwortsatz zu schreiben."
+  ],
+  "uebung": {
+    "aufgabentext": "Ein Router steht auf dem Balkon im Punkt $R(12|6|1)$ (Einheit in Metern). Ein benachbartes Parkhaus steht in der x-z-Ebene (also bei $y=0$) und ist maximal $8$ Meter hoch. Ein 5G-Datensignal erreicht den Router geradlinig aus der Richtung $\\vec{w} = \\begin{pmatrix} 2 \\\\ 1 \\\\ -2 \\end{pmatrix}$. Begründen Sie rechnerisch, dass der direkte Signalweg zur Antenne nicht von dem Parkhaus blockiert wird.",
+    "schritte": [
+      {
+        "titel": "Geradengleichung des Signalwegs aufstellen"
+      },
+      {
+        "titel": "Schnittpunkt mit der Gebäudeebene bestimmen"
+      },
+      {
+        "titel": "Höhe des Signals überprüfen"
+      }
+    ],
+    "loesung_schritte": [
+      {
+        "titel": "Geradengleichung des Signalwegs aufstellen",
+        "warum": "Wir betrachten den Weg vom Router zurück zum Sendemast. Als Stützvektor nehmen wir $R$. Als Richtungsvektor nehmen wir den Gegenvektor des Signals $-\\vec{w}$.",
+        "rechnung": "g: \\vec{x} = \\begin{pmatrix} 12 \\\\ 6 \\\\ 1 \\end{pmatrix} + t \\cdot \\begin{pmatrix} -2 \\\\ -1 \\\\ 2 \\end{pmatrix}"
+      },
+      {
+        "titel": "Schnittpunkt mit der Gebäudeebene bestimmen",
+        "warum": "Das Parkhaus steht in der x-z-Ebene, dort gilt überall $y=0$. Wir setzen also die y-Koordinate der Geraden gleich null.",
+        "rechnung": "6 - 1t = 0 \\quad | {+t} \\\\ t = 6"
+      },
+      {
+        "titel": "Höhe des Signals überprüfen",
+        "warum": "Wir setzen $t=6$ in die z-Koordinate ein, um die Höhe des Signals über dem Parkhaus zu ermitteln. Ist sie größer als $8$ Meter, ist der Weg frei.",
+        "rechnung": "z = 1 + 6 \\cdot 2 \\\\ z = 13 \\\\ 13 > 8 \\Rightarrow \\text{Signalweg verläuft über dem Parkhaus}"
+      }
+    ],
+    "endergebnis": "\\text{Das Signal passiert die y-z-Ebene in } 13 \\text{ m Höhe und wird somit vom } 8 \\text{ m hohen Parkhaus nicht blockiert.}"
+  },
+  "abschlussaufgabe": {
+    "aufgabentext": "Bei einer medizinischen Bestrahlung befindet sich das Zentrum eines Tumors im Punkt $T(4|2|3)$ (Koordinaten in cm). Der therapeutische Laserstrahl fällt in Richtung $\\vec{r} = \\begin{pmatrix} 1 \\\\ 1 \\\\ -4 \\end{pmatrix}$ auf den Tumor. Direkt vor dem Tumor, begrenzt durch die x-z-Ebene (also bei $y=0$), befindet sich gesundes Gewebe, das bis zu einer Höhe von maximal $z=8$ cm reicht. Begründen Sie rechnerisch, dass der Laserstrahl auf seinem Weg von der Quelle zum Tumor über das Gewebe hinweg verläuft und es somit nicht durchquert.",
+    "sachkontext": "Medizin – Strahlentherapie",
+    "loesung_schritte": [
+      {
+        "titel": "Geradengleichung aufstellen",
+        "warum": "Um zu garantieren, dass der Strahl ungefährlich verläuft, verfolgen wir ihn vom Tumor zurück zur Strahlenquelle. Stützvektor ist der Tumor $T$. Da der Strahl in Richtung $\\vec{r}$ einfällt, ist unser Rückwärts-Richtungsvektor der Gegenvektor $-\\vec{r}$.",
+        "rechnung": "g: \\vec{x} = \\begin{pmatrix} 4 \\\\ 2 \\\\ 3 \\end{pmatrix} + t \\cdot \\begin{pmatrix} -1 \\\\ -1 \\\\ 4 \\end{pmatrix}"
+      },
+      {
+        "titel": "Schnittpunkt mit Gewebeebene finden",
+        "warum": "Das Gewebe liegt in der x-z-Ebene, wo $y=0$ gilt. Wir suchen den Wert für $t$, an dem der rückverfolgte Strahl diese kritische Grenzebene passiert, indem wir die y-Komponente null setzen.",
+        "rechnung": "2 - 1t = 0 \\quad | {+t} \\\\ t = 2"
+      },
+      {
+        "titel": "Höhe beim Übertritt vergleichen",
+        "warum": "Wir setzen das berechnete $t=2$ in die z-Komponente ein. Das liefert uns die exakte Höhe des Lasers in dem Moment, in dem er die Wand des gesunden Gewebes überquert. Wir vergleichen diesen Wert mit der maximalen Organhöhe von $8$ cm.",
+        "rechnung": "z = 3 + 2 \\cdot 4 \\\\ z = 11 \\\\ 11 > 8 \\Rightarrow \\text{Strahl verläuft über dem gesunden Gewebe}"
+      }
+    ],
+    "endergebnis": "\\text{Der Strahl überquert die x-z-Ebene auf einer Höhe von } 11 \\text{ cm. Da das Gewebe nur bis } 8 \\text{ cm reicht, wird es nicht getroffen.}"
+  },
+  "merkhilfe": "Liegt ein Punkt im Schatten? 1. Geradengleichung aufstellen: Zielpunkt als Stützvektor, Gegenvektor der Strahlrichtung ($-\\vec{v}$) als Richtungsvektor. 2. Schnittpunkt mit Hindernis berechnen (z.B. $x=0$ für die y-z-Ebene). 3. Die erhaltene Variable $t$ in die Flughöhe ($z$) einsetzen. 4. Die berechnete Höhe mit der Höhe des Hindernisses vergleichen. Ist die errechnete Höhe größer, fällt kein Schatten.",
+  "karten_vorgehen": [
+    {
+      "frage": "Wie stellt man die Gerade auf, um das Licht von einem Punkt zur Quelle zurückzuverfolgen?",
+      "antwort": "Man nimmt den getroffenen Punkt als Stützvektor und den Gegenvektor der Fallrichtung ($-\\vec{v}$) als Richtungsvektor."
+    },
+    {
+      "frage": "Warum setzt man $x=0$, wenn ein Hindernis in der y-z-Ebene liegt?",
+      "antwort": "Die y-z-Ebene verläuft genau durch den Nullpunkt der x-Achse. Jeder Punkt, der auf dieser Ebene liegt, hat eine x-Koordinate von null."
+    },
+    {
+      "frage": "Warum ist es zwingend nötig, den Gegenvektor $-\\vec{v}$ zu bilden?",
+      "antwort": "Weil $\\vec{v}$ die Richtung beschreibt, in die das Licht *hineinfällt*. Wenn man vom Boden zurück zur Sonne schauen will, muss man exakt in die entgegengesetzte Richtung blicken."
+    },
+    {
+      "frage": "Was muss am Ende der Rechnung zwingend erfolgen, wenn der Operator 'begründen' lautet?",
+      "antwort": "Man darf nicht nur ein nacktes Zahlenergebnis liefern, sondern muss dieses (z.B. die berechnete Höhe) mit der Angabe im Text vergleichen und einen Antwortsatz formulieren."
+    }
+  ],
+  "karten_umformung": [
+    {
+      "frage": "Bestimme den Gegenvektor zu $\\vec{v} = \\begin{pmatrix} 2 \\\\ -0{,}5 \\\\ 4 \\end{pmatrix}$.",
+      "antwort": "Man dreht alle Vorzeichen um: $-\\vec{v} = \\begin{pmatrix} -2 \\\\ 0{,}5 \\\\ -4 \\end{pmatrix}$."
+    },
+    {
+      "frage": "Löse die Gleichung $15 - 3t = 0$ nach $t$ auf.",
+      "antwort": "Zuerst bringen wir $3t$ auf die andere Seite: $15 = 3t$. Dann teilen wir durch 3 und erhalten $t = 5$."
+    },
+    {
+      "frage": "Eine Gerade hat die Form $\\vec{x} = \\begin{pmatrix} 5 \\\\ 2 \\\\ 1 \\end{pmatrix} + t \\cdot \\begin{pmatrix} 1 \\\\ 0 \\\\ 4 \\end{pmatrix}$. Berechne den z-Wert für $t=3$.",
+      "antwort": "Wir schauen nur auf die dritte Zeile: $z = 1 + t \\cdot 4$. Eingesetzt: $z = 1 + 3 \\cdot 4 = 1 + 12 = 13$."
+    },
+    {
+      "frage": "Was bedeutet es im Modell, wenn $z = 45$ ist und das Gebäude $30$ m hoch ist?",
+      "antwort": "Der untersuchte Strahl befindet sich auf $45$ Metern Höhe. Da das Gebäude nur $30$ Meter hoch ist, fliegt der Strahl weit über das Gebäude hinweg."
+    }
+  ]
+},
+
+
+{
+  thema: "Analytische Geometrie – Lage von Ebenen",
+  sachkontext_hinweis: "Variante basiert auf: Lage einer Dachebene (H: 13y - 8z = 0), Eigenschaften 1 und 2. Gewählter Kontext: Solaranlage (Klimawandel & Umwelt) – die Ausrichtung eines Moduls macht die abstrakte Lage im Koordinatensystem greifbar.",
+  aufgabentext: "Für die Planung einer großen Solaranlage auf einem Flachdach wird die Oberfläche eines Solarmoduls in einem 3D-Programm als Ebene $E$ modelliert. Die Ebene hat die Koordinatengleichung $E: 15y - 7z = 0$. Beschreiben Sie die geometrische Bedeutung der folgenden zwei Aussagen für die Lage des Solarmoduls im Raum: (1) Die Variable $x$ ist in der Koordinatengleichung von $E$ nicht enthalten. (2) Die rechte Seite der Gleichung ist gleich null.",
+  ziel: "Erkläre anhand der Form der Ebenengleichung, wie das Solarmodul im dreidimensionalen Raum ausgerichtet ist und wo es verankert ist.",
+  schritte: [
+    {
+      titel: "Bedeutung der fehlenden Variable x",
+      warum: "Wenn in einer Ebenengleichung eine Koordinate wie das $x$ fehlt, bedeutet das, dass der $x$-Wert für die Fläche völlig egal ist. Du kannst auf dem Modul beliebig weit in $x$-Richtung laufen, ohne die Ebene zu verlassen, was anschaulich bedeutet, dass das Modul exakt parallel zur x-Achse ausgerichtet ist.",
+      rechnung: "E: 15y - 7z = 0 \\quad | \\text{Variable x fehlt} \\\\ \\Rightarrow E \\parallel \\text{x-Achse}"
+    },
+    {
+      titel: "Bedeutung der Null auf der rechten Seite",
+      warum: "Die allgemeine Form einer Ebene ist $ax + by + cz = d$. Wenn auf der rechten Seite $d = 0$ steht, bedeutet das, dass der Ursprung des Koordinatensystems genau auf der Ebene liegt. Wenn wir nämlich für $x$, $y$ und $z$ jeweils $0$ einsetzen, geht die Gleichung mit $0 = 0$ perfekt auf.",
+      rechnung: "d = 0 \\quad | \\text{Ursprung } (0|0|0) \\text{ einsetzen} \\\\ 15 \\cdot 0 - 7 \\cdot 0 = 0 \\quad \\Rightarrow \\text{wahr, also } (0|0|0) \\in E"
+    }
+  ],
+  endergebnis: "\\text{(1) } E \\parallel \\text{x-Achse, (2) Ursprung liegt in } E",
+  erklaerung: "Stolperstein: Oft wird verwechselt, dass eine fehlende Variable Parallelität zur jeweiligen Achse bedeutet, nicht dass die Ebene senkrecht dazu steht. Der Operator 'beschreiben' erfordert keine Rechnung mit dem WTR.",
+  beispiele: [
+    "In der Computergrafik und Spieleentwicklung werden unsichtbare Barrieren oder Wasseroberflächen als Ebenen definiert. Fehlt eine Variable in der Programmierung, weiß die Game-Engine sofort, dass diese Fläche entlang einer Weltachse unendlich weiterläuft. Das spart enorm viel Rechenleistung beim Rendering der Szenen. Wenn die Konstante null ist, startet die Fläche genau im Weltursprung.",
+    "In der Architektursoftware wird bei der Planung von Gebäuden viel mit Ebenengleichungen gearbeitet. Eine gerade Fassade, die parallel zu einer Grundstücksgrenze verläuft, hat in ihrer mathematischen Beschreibung oft eine fehlende Variable. So können Architekten direkt an der Gleichung ablesen, ob eine Wand schief steht. Null auf der rechten Seite bedeutet meist, dass die Wand exakt am Hauptvermessungspunkt beginnt.",
+    "In der Aerodynamik wird die Luftströmung um einen Flügel manchmal an bestimmten Referenzebenen gemessen. Eine Ebene ohne Höhenkomponente wäre beispielsweise ein horizontaler Schnitt parallel zum Boden. Die Analyse der Ebenengleichung hilft Ingenieuren, die Messfühler im Windkanal exakt parallel zur Luftströmung auszurichten. Liegt die Ebene im Ursprung, entspricht das oft der Spitze des Flugzeugs."
+  ],
+  typische_fehler: [
+    "Ein häufiger Fehler ist zu denken, dass die Ebene die x-Achse senkrecht schneidet, anstatt parallel zu ihr zu verlaufen.",
+    "Oft wird argumentiert, dass der Normalenvektor parallel zur x-Achse ist, obwohl der Normalenvektor tatsächlich senkrecht auf der x-Achse steht.",
+    "Viele Schüler übersehen die Null auf der rechten Seite als besondere Eigenschaft und vergessen zu erwähnen, dass die Ebene dadurch zwingend den Ursprung enthält."
+  ],
+  uebung: {
+    aufgabentext: "Ein 3D-Drucker druckt eine Rampe, deren schräge Oberfläche durch die Ebene $F: 4x - 5z = 0$ beschrieben wird. Beschreiben Sie die Bedeutung der fehlenden Variablen $y$ und der Null auf der rechten Seite für die Lage der Rampe.",
+    schritte: [
+      { titel: "Bedeutung der fehlenden Variable" },
+      { titel: "Bedeutung der Null" }
+    ],
+    loesung_schritte: [
+      {
+        titel: "Bedeutung der fehlenden Variable",
+        warum: "Weil die Variable $y$ in der Gleichung fehlt, ist der $y$-Wert für die Ebene beliebig wählbar. Das bedeutet, dass die Ebene $F$ parallel zur y-Achse ausgerichtet ist.",
+        rechnung: "F: 4x - 5z = 0 \\quad | \\text{Variable y fehlt} \\\\ \\Rightarrow F \\parallel \\text{y-Achse}"
+      },
+      {
+        titel: "Bedeutung der Null",
+        warum: "Weil auf der rechten Seite eine $0$ steht, erfüllt der Punkt $(0|0|0)$ die Gleichung, da $0 - 0 = 0$ wahr ist. Die Rampe beginnt also genau im Koordinatenursprung.",
+        rechnung: "4 \\cdot 0 - 5 \\cdot 0 = 0 \\quad | \\text{wahre Aussage} \\\\ \\Rightarrow (0|0|0) \\in F"
+      }
+    ],
+    endergebnis: "\\text{(1) } F \\parallel \\text{y-Achse, (2) Ursprung liegt in } F"
+  },
+  abschlussaufgabe: {
+    aufgabentext: "In der Computergrafik wird ein unsichtbares Kraftfeld programmiert. Das Feld entspricht der Ebene $K: 8x + 3y = 0$. Beschreiben Sie detailliert die geometrische Lage dieses Kraftfelds im virtuellen 3D-Raum anhand der Besonderheiten dieser Gleichung.",
+    sachkontext: "Technologie – Computergrafik",
+    loesung_schritte: [
+      {
+        titel: "Bedeutung der fehlenden Variable",
+        warum: "Wir untersuchen zuerst, welche Koordinate in der Gleichung fehlt. Da kein $z$ in der Gleichung auftaucht, ist das Kraftfeld unendlich weit entlang der z-Achse ausgedehnt, verläuft also parallel zu ihr.",
+        rechnung: "K: 8x + 3y = 0 \\quad | \\text{Variable z fehlt} \\\\ \\Rightarrow K \\parallel \\text{z-Achse}"
+      },
+      {
+        titel: "Bedeutung der Null",
+        warum: "Wir prüfen den Wert auf der rechten Seite der Gleichung. Da dort eine $0$ steht, ist der Punkt $(0|0|0)$ eine gültige Lösung, was bedeutet, dass das Kraftfeld exakt durch den Nullpunkt der Spielwelt verläuft.",
+        rechnung: "8 \\cdot 0 + 3 \\cdot 0 = 0 \\quad | \\text{wahre Aussage} \\\\ \\Rightarrow (0|0|0) \\in K"
+      }
+    ],
+    endergebnis: "\\text{(1) } K \\parallel \\text{z-Achse, (2) Ursprung liegt in } K"
+  },
+  merkhilfe: "Bei Koordinatengleichungen $ax+by+cz=d$ gilt: Fehlt eine Variable (z. B. wenn $a=0$ ist), verläuft die Ebene stets parallel zur Achse der fehlenden Variable. Ist die Zahl auf der rechten Seite $d=0$, verläuft die Ebene durch den Koordinatenursprung $(0|0|0)$.",
+  karten_vorgehen: [
+    {
+      frage: "Was bedeutet es für die Lage einer Ebene, wenn die Variable $z$ in der Gleichung fehlt?",
+      antwort: "Die Ebene ist parallel zur z-Achse. Anschaulich kann man auf der Ebene beliebig nach oben oder unten gehen, ohne sie zu verlassen."
+    },
+    {
+      frage: "Woran erkennst du an einer Ebenengleichung sofort, ob sie den Ursprung enthält?",
+      antwort: "Wenn auf der rechten Seite der Koordinatengleichung (also beim $d$) eine $0$ steht. Setzt man den Ursprung $(0|0|0)$ ein, entsteht die wahre Aussage $0=0$."
+    },
+    {
+      frage: "Was gilt für den Normalenvektor, wenn eine Ebene parallel zur x-Achse verläuft?",
+      antwort: "Die x-Komponente des Normalenvektors ist exakt null. Der Vektor steht nämlich senkrecht auf der Ebene und damit auch senkrecht zur x-Achse."
+    },
+    {
+      frage: "Gibt es Ebenen, bei denen sogar zwei Variablen in der Gleichung fehlen?",
+      antwort: "Ja. Zum Beispiel bei $z = 5$. Diese Ebene ist parallel zur x-Achse und zur y-Achse, sie verläuft also flach und parallel zum Erdboden (der x-y-Ebene)."
+    }
+  ],
+  karten_umformung: [
+    {
+      frage: "Eine Ebene ist parallel zur y-Achse und geht durch den Ursprung. Wie könnte eine solche Gleichung aussehen?",
+      antwort: "Die Variable $y$ muss fehlen und die rechte Seite muss $0$ sein. Ein gültiges Beispiel wäre: $3x + 4z = 0$."
+    },
+    {
+      frage: "Beschreibe die exakte Lage der Ebene $E: 2x - 7y = 10$.",
+      antwort: "Die Variable $z$ fehlt, also ist $E$ parallel zur z-Achse. Weil rechts keine $0$ steht, geht sie nicht durch den Koordinatenursprung."
+    },
+    {
+      frage: "Beschreibe die Lage der Ebene $F: 5z = 0$.",
+      antwort: "Die Variablen $x$ und $y$ fehlen, also ist $F$ parallel zur x- und y-Achse. Da rechts eine $0$ steht, ist sie exakt identisch mit der x-y-Ebene."
+    },
+    {
+      frage: "Woran lässt sich rechnerisch zeigen, dass $3x + 2y - z = 0$ den Ursprung enthält?",
+      antwort: "Setzt man $x=0$, $y=0$ und $z=0$ ein, rechnet man $3 \\cdot 0 + 2 \\cdot 0 - 0 = 0$. Das ist mathematisch wahr, also liegt $(0|0|0)$ in der Ebene."
+    }
+  ]
+},
+
+{
+  "thema": "Analytische Geometrie – Winkel zwischen Vektoren",
+  "sachkontext_hinweis": "Variante basiert auf: Abituraufgabe Frammuseum Oslo, Winkelberechnung im gleichschenkligen Dreieck. Gewählter Kontext: 3D-Modellierung eines Festival-Zeltes im Eventmanagement – Architektur- und Design-Szenarien sind aus dem Gaming und 3D-Druck vertraut und bieten eine perfekte lebensweltliche Entsprechung für Vektorgeometrie an Körpern.",
+  "aufgabentext": "Für ein großes Open-Air-Festival wird das 3D-Modell eines Hauptzeltes am Computer entworfen. Die Vorderseite des Zeltes bildet das gleichschenklige Dreieck ABC. Der Zeltboden verläuft entlang des Vektors $\\vec{AB} = \\begin{pmatrix} 6 \\\\ 0 \\\\ 0 \\end{pmatrix}$ und die linke Zeltkante hinauf zur Spitze verläuft entlang $\\vec{AC} = \\begin{pmatrix} 3 \\\\ 0 \\\\ 4 \\end{pmatrix}$ (alle Angaben in Metern). Berechnen Sie den Winkel $\\alpha$ zwischen dem Zeltboden $\\vec{AB}$ und der Zeltkante $\\vec{AC}$. Beschreiben Sie anschließend im Sachzusammenhang, welcher Winkel sich mithilfe des Terms $180^\\circ - 2 \\cdot \\alpha$ berechnen lässt.",
+  "ziel": "Berechne den Neigungswinkel des Zeltes mithilfe der Vektor-Winkelformel und interpretiere die Winkelsumme im gleichschenkligen Dreieck.",
+  "schritte": [
+    {
+      "titel": "Skalarprodukt und Längen berechnen",
+      "warum": "Um den Winkel zwischen zwei Vektoren zu finden, brauchen wir zuerst deren Skalarprodukt sowie ihre Längen. Das Skalarprodukt multipliziert die Koordinaten zeilenweise, während die Länge der Vektoren mit dem räumlichen Pythagoras berechnet wird.",
+      "rechnung": "\\vec{AB} \\cdot \\vec{AC} = 6 \\cdot 3 + 0 \\cdot 0 + 0 \\cdot 4 = 18 \\\\ |\\vec{AB}| = \\sqrt{6^2 + 0^2 + 0^2} = \\sqrt{36} = 6 \\\\ |\\vec{AC}| = \\sqrt{3^2 + 0^2 + 4^2} = \\sqrt{9 + 16} = \\sqrt{25} = 5"
+    },
+    {
+      "titel": "Winkel in Formel einsetzen",
+      "warum": "Wir setzen das Skalarprodukt und die beiden Längen in die Winkelformel $\\cos(\\alpha) = \\frac{\\vec{a} \\cdot \\vec{b}}{|\\vec{a}| \\cdot |\\vec{b}|}$ ein. Das ergibt einen Bruch, den wir ausrechnen.",
+      "rechnung": "\\cos(\\alpha) = \\frac{18}{6 \\cdot 5} \\quad | \\text{Nenner multiplizieren} \\\\ \\cos(\\alpha) = \\frac{18}{30} \\quad | \\text{Bruch kürzen / ausrechnen} \\\\ \\cos(\\alpha) = 0{,}6"
+    },
+    {
+      "titel": "Winkel $\\alpha$ berechnen",
+      "warum": "Um von $\\cos(\\alpha)$ auf den tatsächlichen Winkel $\\alpha$ in Grad zu kommen, nutzen wir die Umkehrfunktion am Taschenrechner (oft $\\cos^{-1}$ oder $\\arccos$ genannt). Dies ist wie das Entschlüsseln des Wertes.",
+      "rechnung": "\\cos(\\alpha) = 0{,}6 \\quad | \\text{WTR: } \\cos^{-1}(...) \\\\ \\alpha \\approx 53{,}13^\\circ"
+    },
+    {
+      "titel": "Term im Sachzusammenhang interpretieren",
+      "warum": "Die Zeltfront ist ein gleichschenkliges Dreieck, was bedeutet, dass der linke und der rechte Bodenwinkel identisch sind – beide betragen $\\alpha$. Da alle drei Winkel in einem Dreieck zusammen immer $180^\\circ$ ergeben, zieht der Term $180^\\circ - 2 \\cdot \\alpha$ genau diese beiden Bodenwinkel ab. Übrig bleibt also der Winkel oben an der Zeltspitze.",
+      "rechnung": "\\text{Innenwinkelsumme} = 180^\\circ \\\\ 180^\\circ - 2 \\cdot \\text{Bodenwinkel} = \\text{Winkel an der Spitze} \\\\ \\Rightarrow 180^\\circ - 2 \\cdot \\alpha \\text{ beschreibt den Winkel an der Zeltspitze (Punkt C).}"
+    }
+  ],
+  "endergebnis": "\\alpha \\approx 53{,}13^\\circ \\text{; Der Term berechnet den Spitzenwinkel des Zeltes.}",
+  "erklaerung": "ACHTUNG: Der Operator berechnen/herleiten verbietet die Nutzung der erweiterten WTR-Funktionalitäten. Jeder Rechenschritt muss vollständig händisch dokumentiert werden. Das bloße Ablesen eines Winkels aus einer App oder einem Geometrie-Menü wird nicht gewertet. Stolperstein: Der WTR muss zwingend auf Gradmaß (DEG) eingestellt sein, da sonst der Winkel im Bogenmaß (RAD) ausgegeben wird.",
+  "beispiele": [
+    "In der Computergrafik und Spieleentwicklung müssen ständig Winkel zwischen Oberflächen berechnet werden, um korrekte Lichtreflexionen zu simulieren. Die Vektor-Winkelformel bestimmt, wie stark ein Lichtstrahl von einer Polygonfläche abprallt. Ohne diese Berechnung sähen 3D-Spiele völlig unrealistisch und unbeleuchtet aus. Sie ist das Herzstück jeder modernen Grafik-Engine.",
+    "In der Architektur und Baustatik nutzt man diese Winkelberechnung, um die exakte Neigung von Dachstühlen oder Solarpanelen zu planen. Nur wenn der Winkel der Trägerbalken präzise berechnet wird, kann die Konstruktion Schneelasten oder starkem Wind standhalten. Ein kleiner Rechenfehler beim Skalarprodukt könnte hier zu einer instabilen Konstruktion führen. Ingenieure verlassen sich täglich auf diese Vektorgeometrie.",
+    "In der Robotik berechnen Roboterarme mithilfe von Vektoren, wie weit sich ihre Gelenke drehen müssen, um ein Bauteil exakt zu greifen. Die Sensoren erfassen die aktuelle Position als Vektor und den Zielort als zweiten Vektor. Die Software berechnet dann in Echtzeit den Winkel dazwischen, um die Elektromotoren exakt anzusteuern. Ohne diese Mathematik wäre keine automatisierte Fertigung möglich."
+  ],
+  "typische_fehler": [
+    "Ein häufiger Fehler ist, den Taschenrechner auf Bogenmaß (RAD) statt auf Gradmaß (DEG) eingestellt zu lassen, was ein völlig falsches Winkel-Ergebnis liefert.",
+    "Viele Schüler vergessen beim Berechnen der Vektorlängen die Wurzel im Nenner zu ziehen oder machen Vorzeichenfehler beim Quadrieren von negativen Koordinaten.",
+    "Ein weiterer Fehler ist, bei der geometrischen Interpretation die Eigenschaften des gleichschenkligen Dreiecks (zwei gleiche Basiswinkel) zu übersehen und keine plausible Erklärung für den Term zu finden."
+  ],
+  "uebung": {
+    "aufgabentext": "Für ein E-Sport-Turnier wird das Logo eines Teams als 3D-Objekt modelliert. Die Grundform ist ein gleichschenkliges Dreieck. Die Basis verläuft entlang des Vektors $\\vec{u} = \\begin{pmatrix} 0 \\\\ 4 \\\\ 0 \\end{pmatrix}$ und die rechte Außenkante entlang $\\vec{v} = \\begin{pmatrix} 0 \\\\ 2 \\\\ 3 \\end{pmatrix}$ (in cm). Berechnen Sie den Winkel $\\beta$ zwischen diesen Vektoren und beschreiben Sie, welchen Winkel der Term $180^\\circ - 2 \\cdot \\beta$ am 3D-Modell angibt.",
+    "schritte": [
+      { "titel": "Skalarprodukt und Längen berechnen" },
+      { "titel": "Winkel in Formel einsetzen" },
+      { "titel": "Winkel $\\beta$ berechnen" },
+      { "titel": "Term interpretieren" }
+    ],
+    "loesung_schritte": [
+      {
+        "titel": "Skalarprodukt und Längen berechnen",
+        "warum": "Zuerst berechnen wir das Skalarprodukt der beiden Vektoren und anschließend ihre jeweiligen Längen mit dem Pythagoras.",
+        "rechnung": "\\vec{u} \\cdot \\vec{v} = 0 \\cdot 0 + 4 \\cdot 2 + 0 \\cdot 3 = 8 \\\\ |\\vec{u}| = \\sqrt{0^2 + 4^2 + 0^2} = \\sqrt{16} = 4 \\\\ |\\vec{v}| = \\sqrt{0^2 + 2^2 + 3^2} = \\sqrt{4 + 9} = \\sqrt{13}"
+      },
+      {
+        "titel": "Winkel in Formel einsetzen",
+        "warum": "Wir setzen die Werte in die Kosinus-Formel ein, um das Verhältnis zu bestimmen.",
+        "rechnung": "\\cos(\\beta) = \\frac{8}{4 \\cdot \\sqrt{13}} \\quad | \\text{mit 4 kürzen} \\\\ \\cos(\\beta) = \\frac{2}{\\sqrt{13}}"
+      },
+      {
+        "titel": "Winkel $\\beta$ berechnen",
+        "warum": "Mit der Umkehrfunktion am Taschenrechner isolieren wir $\\beta$.",
+        "rechnung": "\\cos(\\beta) \\approx 0{,}5547 \\quad | \\text{WTR: } \\cos^{-1}(...) \\\\ \\beta \\approx 56{,}31^\\circ"
+      },
+      {
+        "titel": "Term interpretieren",
+        "warum": "Da es sich um ein gleichschenkliges Dreieck handelt, gibt es zwei gleiche Basiswinkel (jeweils $\\beta$). Wenn man das Doppelte dieses Winkels von der Gesamtsumme $180^\\circ$ abzieht, erhält man den verbleibenden Winkel an der Spitze des Logos.",
+        "rechnung": "\\Rightarrow 180^\\circ - 2 \\cdot \\beta \\text{ beschreibt den Winkel an der Spitze des Logos.}"
+      }
+    ],
+    "endergebnis": "\\beta \\approx 56{,}31^\\circ \\text{; Der Term berechnet den Spitzenwinkel des 3D-Logos.}"
+  },
+  "abschlussaufgabe": {
+    "aufgabentext": "Ein Architekturbüro plant ein asymmetrisches Solardach. Um die Sonneneinstrahlung zu optimieren, muss der Neigungswinkel zwischen den Stützbalken berechnet werden. Der horizontale Trägerbalken wird durch den Vektor $\\vec{a} = \\begin{pmatrix} 4 \\\\ 0 \\\\ 0 \\end{pmatrix}$ beschrieben, der schräge Dachbalken durch den Vektor $\\vec{b} = \\begin{pmatrix} 2 \\\\ 2 \\\\ 1 \\end{pmatrix}$. Berechnen Sie den Neigungswinkel $\\alpha$ zwischen dem Trägerbalken und dem Dachbalken.",
+    "sachkontext": "Architektur – Solartechnik",
+    "loesung_schritte": [
+      {
+        "titel": "Skalarprodukt und Längen berechnen",
+        "warum": "Wir starten mit den grundlegenden Bausteinen für die Winkelformel: Das Skalarprodukt verknüpft die beiden Richtungen, die Längen geben an, wie lang die Balken im Modell sind. Die Längen berechnen wir über die Quadratwurzel aus der Summe der quadrierten Koordinaten.",
+        "rechnung": "\\vec{a} \\cdot \\vec{b} = 4 \\cdot 2 + 0 \\cdot 2 + 0 \\cdot 1 = 8 \\\\ |\\vec{a}| = \\sqrt{4^2 + 0^2 + 0^2} = \\sqrt{16} = 4 \\\\ |\\vec{b}| = \\sqrt{2^2 + 2^2 + 1^2} = \\sqrt{4 + 4 + 1} = \\sqrt{9} = 3"
+      },
+      {
+        "titel": "Werte in die Winkelformel einsetzen",
+        "warum": "Nun fügen wir die berechneten Bausteine in die Formel ein. Im Zähler steht das Skalarprodukt, im Nenner multiplizieren wir die beiden Längen miteinander. Das liefert uns den Kosinus des gesuchten Neigungswinkels.",
+        "rechnung": "\\cos(\\alpha) = \\frac{\\vec{a} \\cdot \\vec{b}}{|\\vec{a}| \\cdot |\\vec{b}|} \\\\ \\cos(\\alpha) = \\frac{8}{4 \\cdot 3} \\quad | \\text{ausrechnen} \\\\ \\cos(\\alpha) = \\frac{8}{12} = \\frac{2}{3}"
+      },
+      {
+        "titel": "Winkel $\\alpha$ ermitteln",
+        "warum": "Der Bruch $\\frac{2}{3}$ ist noch nicht der Winkel, sondern nur sein Kosinus. Wir übergeben diesen Wert an die Umkehrfunktion des Taschenrechners, um den echten Neigungswinkel in Grad ausgeben zu lassen.",
+        "rechnung": "\\cos(\\alpha) = \\frac{2}{3} \\quad | \\text{WTR: } \\cos^{-1}(...) \\\\ \\alpha \\approx 48{,}19^\\circ"
+      }
+    ],
+    "endergebnis": "\\alpha \\approx 48{,}19^\\circ"
+  },
+  "merkhilfe": "Winkel zwischen Vektoren: $\\cos(\\alpha) = \\frac{\\vec{a} \\cdot \\vec{b}}{|\\vec{a}| \\cdot |\\vec{b}|}$. Der Zähler ist das Skalarprodukt, der Nenner ist das Produkt der Längen (Pythagoras). Danach $\\cos^{-1}$ am WTR nutzen. Wichtig: WTR muss auf 'DEG' (Gradmaß) stehen! Bei der Interpretation von gleichschenkligen Dreiecken immer daran denken: Zwei Winkel sind exakt gleich groß. Zieht man diese zweimal von $180^\\circ$ ab, bleibt der dritte Winkel (Spitzenwinkel) übrig.",
+  "karten_vorgehen": [
+    {
+      "frage": "Wie lautet die grundlegende Formel zur Berechnung des Winkels zwischen zwei Vektoren?",
+      "antwort": "Die Formel lautet $\\cos(\\alpha) = \\frac{\\vec{a} \\cdot \\vec{b}}{|\\vec{a}| \\cdot |\\vec{b}|}$. Man teilt das Skalarprodukt durch das Produkt der Längen."
+    },
+    {
+      "frage": "Welche Voreinstellung am Taschenrechner ist entscheidend, wenn man $\\cos^{-1}$ anwendet?",
+      "antwort": "Der Taschenrechner muss zwingend auf Gradmaß (Degree bzw. DEG) eingestellt sein, sonst erhält man ein falsches Ergebnis im Bogenmaß (RAD)."
+    },
+    {
+      "frage": "Was bedeutet es für den Winkel, wenn das Skalarprodukt im Zähler $0$ ergibt?",
+      "antwort": "Dann ist $\\cos(\\alpha) = 0$. Das bedeutet, die Vektoren stehen senkrecht (orthogonal) zueinander und der Winkel beträgt genau $90^\\circ$."
+    },
+    {
+      "frage": "Welche Eigenschaft nutzt man, um den Term $180^\\circ - 2 \\cdot \\alpha$ an einem gleichschenkligen Dreieck zu interpretieren?",
+      "antwort": "Man nutzt die Eigenschaften, dass die Innenwinkelsumme $180^\\circ$ beträgt und ein gleichschenkliges Dreieck zwei gleich große Basiswinkel (hier $\\alpha$) besitzt. Der Term liefert den verbleibenden Spitzenwinkel."
+    }
+  ],
+  "karten_umformung": [
+    {
+      "frage": "Berechne das Skalarprodukt von $\\vec{u} = \\begin{pmatrix} 2 \\\\ 0 \\\\ 3 \\end{pmatrix}$ und $\\vec{v} = \\begin{pmatrix} 4 \\\\ 1 \\\\ -1 \\end{pmatrix}$.",
+      "antwort": "Komponentenweise multiplizieren und addieren: $2 \\cdot 4 + 0 \\cdot 1 + 3 \\cdot (-1) = 8 + 0 - 3 = 5$."
+    },
+    {
+      "frage": "Berechne die Länge des Vektors $\\vec{a} = \\begin{pmatrix} 0 \\\\ 3 \\\\ -4 \\end{pmatrix}$.",
+      "antwort": "Räumlicher Pythagoras anwenden: $|\\vec{a}| = \\sqrt{0^2 + 3^2 + (-4)^2} = \\sqrt{0 + 9 + 16} = \\sqrt{25} = 5$."
+    },
+    {
+      "frage": "Bestimme den Winkel $\\alpha$, wenn $\\cos(\\alpha) = 0{,}5$ gilt.",
+      "antwort": "Wir wenden die Umkehrfunktion des Kosinus an: $\\alpha = \\cos^{-1}(0{,}5) = 60^\\circ$."
+    },
+    {
+      "frage": "In einem gleichschenkligen Dreieck misst ein Basiswinkel $\\gamma = 35^\\circ$. Wie groß ist der Winkel an der Spitze?",
+      "antwort": "Beide Basiswinkel sind gleich groß, die Winkelsumme ist $180^\\circ$. Also: $180^\\circ - 2 \\cdot 35^\\circ = 180^\\circ - 70^\\circ = 110^\\circ$."
+    }
+  ]
+},
+
+{
+  "thema": "Analytische Geometrie – Geradengleichung für Querschnitte",
+  "sachkontext_hinweis": "Variante basiert auf: Frammuseum-Aufgabe (Prüfung einer Streckenlänge in einem dreieckigen Prisma, Aufgabe 4). Gewählter Kontext: Bühnenaufbau bei einem eSports-Event (LED-Screen in einem Festivalzelt) – dieser Kontext ist für Jugendliche motivierend, räumlich leicht greifbar und bewahrt die exakten mathematischen Schritte des Originals.",
+  "aufgabentext": "Für ein großes eSports-Turnier wird ein dreieckiges Festivalzelt aufgebaut. Die Vorderseite des Zeltes bildet ein gleichschenkliges Dreieck mit einer Bodenbreite von $16\\text{ m}$ und einer maximalen Höhe von $13\\text{ m}$. Im Inneren des Zeltes soll parallel zur Vorderseite ein rechteckiger LED-Bildschirm für die Zuschauer aufgehängt werden. Die Oberkante des Bildschirms ist $5\\text{ m}$ lang und soll waagerecht in einer Höhe von $9\\text{ m}$ über dem Boden installiert werden. Prüfen Sie rechnerisch, ob das Zelt in dieser Höhe breit genug ist, um den Bildschirm aufzuhängen.",
+  "ziel": "Stelle eine Funktion für die Zeltbreite in Abhängigkeit von der Höhe auf, berechne damit die Breite auf $9\\text{ m}$ Höhe und vergleiche sie mit den benötigten $5\\text{ m}$.",
+  "schritte": [
+    {
+      "titel": "Lineare Funktion für die Zeltbreite aufstellen",
+      "warum": "Weil das Zelt nach oben hin spitz zuläuft, nimmt die Breite gleichmäßig ab. Wir können diese Abnahme als lineare Funktion $b(z) = m \\cdot z + c$ beschreiben, wobei $z$ die Höhe ist. Am Boden ($z = 0$) ist das Zelt $16\\text{ m}$ breit, also ist unser Startwert $c = 16$. Ganz oben in der Spitze ($z = 13$) ist die Breite $0$. Daraus berechnen wir die Steigung $m$.",
+      "rechnung": "m = \\frac{0 - 16}{13 - 0} \\quad | \\text{Brüche zusammenfassen} \\\\ m = -\\frac{16}{13} \\quad | \\text{in } b(z) = m \\cdot z + c \\text{ einsetzen} \\\\ b(z) = -\\frac{16}{13}z + 16"
+    },
+    {
+      "titel": "Verfügbare Breite in 9 Metern Höhe berechnen",
+      "warum": "Nun wollen wir wissen, wie viel Platz auf exakt $9\\text{ m}$ Höhe vorhanden ist. Dafür setzen wir unsere Zielhöhe $z = 9$ in die gerade aufgestellte Breitenfunktion ein. Das gibt uns die maximale Leinwandbreite, die an dieser Stelle ins Zelt passt.",
+      "rechnung": "b(z) = -\\frac{16}{13}z + 16 \\quad | {z = 9 \\text{ einsetzen}} \\\\ b(9) = -\\frac{16}{13} \\cdot 9 + 16 \\quad | \\text{ausrechnen} \\\\ b(9) = -\\frac{144}{13} + \\frac{208}{13} \\quad | \\text{zusammenfassen} \\\\ b(9) = \\frac{64}{13} \\approx 4{,}92"
+    },
+    {
+      "titel": "Ergebnis mit der Bedingung vergleichen",
+      "warum": "Zum Schluss müssen wir prüfen, ob der berechnete Platz für unseren LED-Screen ausreicht. Der Screen ist $5\\text{ m}$ breit. Wir vergleichen diesen Wert mit dem vorhandenen Platz von circa $4{,}92\\text{ m}$ und ziehen unser Fazit.",
+      "rechnung": "4{,}92 < 5 \\quad | \\text{vergleichen} \\\\ \\Rightarrow \\text{Der Platz reicht nicht aus.}"
+    }
+  ],
+  "endergebnis": "\\text{Auf } 9\\text{ m Höhe ist das Zelt nur } \\approx 4{,}92\\text{ m breit, was für den } 5\\text{ m breiten Bildschirm zu schmal ist.}",
+  "erklaerung": "Der Operator 'prüfen' erlaubt die Nutzung der erweiterten WTR-Funktionalitäten, sofern der Ansatz klar dokumentiert ist. Stolperstein: Bei räumlichen Aufgaben dieser Art reicht es völlig aus, das 3D-Problem auf einen 2D-Querschnitt (die dreieckige Vorderseite) zu reduzieren.",
+  "beispiele": [
+    "In der Architektur wird dieses Prinzip genutzt, um zu prüfen, ob Möbel oder große Schränke unter eine Dachschräge passen. Ingenieure berechnen die exakte Raumbreite auf der Höhe des Möbelstücks. So wird vermieden, dass beim Einzug böse Überraschungen warten. Ohne solche Rechnungen gäbe es ständige Reklamationen beim Innenausbau.",
+    "In der Luftfracht-Logistik wird die Ausnutzung von Frachträumen in Flugzeugen nach dem gleichen Prinzip berechnet. Der Rumpf eines Flugzeugs wird nach oben hin abgerundet und schmaler. Logistiker prüfen mit linearen oder quadratischen Funktionen, wie breit Frachtcontainer auf den verschiedenen Ebenen sein dürfen. So wird der teure Platz optimal genutzt, ohne das Flugzeug zu beschädigen.",
+    "In der Medizintechnik wird mit ähnlichen Querschnittsrechnungen der Blutfluss in Gefäßen simuliert. Wenn sich eine Ader verengt, lässt sich berechnen, ab welcher Stelle ein Katheter einer bestimmten Dicke nicht mehr weiter vorgeschoben werden kann. Diese geometrische Vorab-Prüfung ist für die Operationsplanung enorm wichtig. Sie schützt den Patienten vor Verletzungen der Gefäßwände."
+  ],
+  "typische_fehler": [
+    "Ein sehr häufiger Fehler ist es, sich von der 3D-Geometrie des Prismas verwirren zu lassen und zu versuchen, ein kompliziertes Gleichungssystem mit Vektoren aufzustellen, anstatt das Problem auf ein zweidimensionales Dreieck zu vereinfachen.",
+    "Viele berechnen die Steigung $m$ falsch, indem sie $\\frac{\\text{Höhe}}{\\text{Breite}}$ statt $\\frac{\\text{Breitenänderung}}{\\text{Höhenänderung}}$ teilen, was zu einer völlig falschen Geradengleichung führt.",
+    "Oft wird vergessen, am Ende der Aufgabe einen expliziten Vergleich mit dem geforderten Wert (hier $5\\text{ m}$) aufzuschreiben – bei 'prüfen' muss immer ein klares Fazit stehen."
+  ],
+  "uebung": {
+    "aufgabentext": "In einem pyramidenförmigen Serverraum mit einer maximalen Höhe von $10\\text{ m}$ und einer Bodenbreite von $12\\text{ m}$ soll ein neues, $4\\text{ m}$ breites Rack in $7\\text{ m}$ Höhe an der schrägen Wand montiert werden. Prüfen Sie rechnerisch, ob die Wand auf dieser Höhe breit genug ist.",
+    "schritte": [
+      {
+        "titel": "Lineare Funktion für die Raumbreite aufstellen"
+      },
+      {
+        "titel": "Verfügbare Breite in 7 Metern Höhe berechnen"
+      },
+      {
+        "titel": "Ergebnis mit der Bedingung vergleichen"
+      }
+    ],
+    "loesung_schritte": [
+      {
+        "titel": "Lineare Funktion für die Raumbreite aufstellen",
+        "warum": "Wir nutzen wieder den linearen Ansatz $b(z) = m \\cdot z + c$. Die Startbreite am Boden ist $12\\text{ m}$, also $c = 12$. Bei $10\\text{ m}$ Höhe ist die Breite $0$. Damit berechnen wir die Steigung $m$.",
+        "rechnung": "m = \\frac{0 - 12}{10 - 0} \\quad | \\text{Bruch ausrechnen} \\\\ m = -1{,}2 \\quad | \\text{in } b(z) \\text{ einsetzen} \\\\ b(z) = -1{,}2z + 12"
+      },
+      {
+        "titel": "Verfügbare Breite in 7 Metern Höhe berechnen",
+        "warum": "Wir setzen unsere Zielhöhe von $7\\text{ m}$ in die Funktion ein, um die verfügbare Wandbreite zu erhalten.",
+        "rechnung": "b(7) = -1{,}2 \\cdot 7 + 12 \\quad | \\text{ausrechnen} \\\\ b(7) = -8{,}4 + 12 \\quad | \\text{zusammenfassen} \\\\ b(7) = 3{,}6"
+      },
+      {
+        "titel": "Ergebnis mit der Bedingung vergleichen",
+        "warum": "Das Rack benötigt $4\\text{ m}$ Platz. Wir vergleichen dies mit dem errechneten Platz von $3{,}6\\text{ m}$.",
+        "rechnung": "3{,}6 < 4 \\quad | \\text{vergleichen} \\\\ \\Rightarrow \\text{Die Wand ist zu schmal.}"
+      }
+    ],
+    "endergebnis": "\\text{Mit } 3{,}6\\text{ m ist nicht genug Platz für das } 4\\text{ m breite Rack.}"
+  },
+  "abschlussaufgabe": {
+    "aufgabentext": "In einem Zimmer mit Dachschräge bildet die Giebelwand ein gleichschenkliges Dreieck. Am Fußboden ist der Raum $8\\text{ m}$ breit, an der höchsten Stelle in der Raummitte ist er $5\\text{ m}$ hoch. Sie möchten ein großes, $3\\text{ m}$ breites Regal exakt mittig an diese Wand stellen. Die Oberkante des Regals befindet sich auf $3{,}5\\text{ m}$ Höhe. Prüfen Sie rechnerisch, ob das Regal an diese Stelle passt.",
+    "sachkontext": "Architektur – Dachschräge im Innenausbau",
+    "loesung_schritte": [
+      {
+        "titel": "Breitenfunktion der Dachschräge aufstellen",
+        "warum": "Die Breite des Zimmers nimmt mit der Höhe linear ab. Am Boden ($z = 0$) ist es $8\\text{ m}$ breit, in $5\\text{ m}$ Höhe ist die Breite $0$. Wir berechnen die Steigung $m$ für unsere Funktion $b(z) = m \\cdot z + c$.",
+        "rechnung": "m = \\frac{0 - 8}{5 - 0} \\quad | \\text{Bruch ausrechnen} \\\\ m = -1{,}6 \\quad | \\text{in Funktion einsetzen} \\\\ b(z) = -1{,}6z + 8"
+      },
+      {
+        "titel": "Verfügbaren Platz auf Regalhöhe berechnen",
+        "warum": "Das Regal schließt auf einer Höhe von $3{,}5\\text{ m}$ ab. Genau hier ist das Zimmer am engsten für das Regal. Wir setzen $z = 3{,}5$ in unsere Funktion ein.",
+        "rechnung": "b(3{,}5) = -1{,}6 \\cdot 3{,}5 + 8 \\quad | \\text{multiplizieren} \\\\ b(3{,}5) = -5{,}6 + 8 \\quad | \\text{zusammenfassen} \\\\ b(3{,}5) = 2{,}4"
+      },
+      {
+        "titel": "Vergleich und Schlussfolgerung",
+        "warum": "Auf $3{,}5\\text{ m}$ Höhe ist der Raum nur noch $2{,}4\\text{ m}$ breit. Das Regal erfordert aber eine durchgehende Breite von $3\\text{ m}$.",
+        "rechnung": "2{,}4 < 3 \\quad | \\text{vergleichen} \\\\ \\Rightarrow \\text{Das Regal passt nicht.}"
+      }
+    ],
+    "endergebnis": "\\text{Der Raum ist oben nur } 2{,}4\\text{ m breit – das } 3\\text{ m breite Regal passt nicht.}"
+  },
+  "merkhilfe": "Wenn sich ein Querschnitt nach oben gleichmäßig verjüngt (wie bei einem Zelt oder einer Dachschräge), nutze eine lineare Funktion $b(z) = m \\cdot z + c$. Dabei ist $c$ die Breite am Boden und $m = \\frac{0 - \\text{Bodenbreite}}{\\text{Maximalhöhe}}$. Berechne die Breite $b(z)$ auf der gesuchten Höhe $z$ und vergleiche sie am Ende immer zwingend mit der Anforderung, um ein klares Fazit zu ziehen.",
+  "karten_vorgehen": [
+    {
+      "frage": "Wie reduziert man eine räumliche Prisma-Aufgabe auf ein einfaches Problem?",
+      "antwort": "Wenn Objekte parallel zur Vorderseite liegen, betrachte nur den 2D-Querschnitt – in diesem Fall das gleichschenklige Dreieck der Vorderseite."
+    },
+    {
+      "frage": "Wie stellst du die Funktion für die Breite $b(z)$ auf?",
+      "antwort": "Nutze die Bodenbreite als $c$. Berechne die Steigung $m$ aus den zwei Punkten $(0 | \\text{Bodenbreite})$ und $(\\text{Maximalhöhe} | 0)$."
+    },
+    {
+      "frage": "Was erwartet der Operator 'prüfen' zwingend als letzten Schritt?",
+      "antwort": "Nach der Rechnung muss der berechnete Wert mit der Vorgabe aus dem Text verglichen werden, gefolgt von einem klaren Fazit (z.B. 'passt' oder 'passt nicht')."
+    },
+    {
+      "frage": "Warum wird in der Funktion die Steigung $m$ immer negativ sein?",
+      "antwort": "Weil die Breite des Körpers mit zunehmender Höhe abnimmt. Eine negative Steigung modelliert genau diesen Schwund an Platz."
+    }
+  ],
+  "karten_umformung": [
+    {
+      "frage": "Ein Raum ist am Boden $10\\text{ m}$ breit und in $5\\text{ m}$ Höhe spitz. Berechne die Steigung $m$.",
+      "antwort": "Die Steigung ist $m = \\frac{\\text{Breite oben} - \\text{Breite unten}}{\\text{Höhe oben} - \\text{Höhe unten}} = \\frac{0 - 10}{5 - 0} = -2$."
+    },
+    {
+      "frage": "Gegeben ist die Breitenfunktion $b(z) = -2z + 10$. Wie breit ist der Raum auf $3\\text{ m}$ Höhe?",
+      "antwort": "$b(3) = -2 \\cdot 3 + 10 = -6 + 10 = 4\\text{ m}$."
+    },
+    {
+      "frage": "Berechne $b(9) = -\\frac{16}{13} \\cdot 9 + 16$.",
+      "antwort": "$b(9) = -\\frac{144}{13} + \\frac{208}{13} = \\frac{64}{13} \\approx 4{,}92$."
+    },
+    {
+      "frage": "Prüfe, ob ein Wert von $x = 4{,}92\\text{ m}$ die Bedingung 'Mindestens $5\\text{ m}$ Breite' erfüllt.",
+      "antwort": "Nein, da $4{,}92 < 5$ ist, ist die Bedingung nicht erfüllt. Der Platz reicht nicht aus."
+    }
+  ]
+}
+
+
+];
+
+/* ══════════════════════════════════════════════
+   APP-ZUSTAND
+══════════════════════════════════════════════ */
+let aktAufgabe = null;
+let aktStation = 0;
+let aktSchritt = 0;
+let aktBeispiel = 0;
+
+// ── NEU: typ-Felder für sichere Navigation ──
+const STATIONEN = [
+  { label: "Aufgabe lesen",        typ: "aufgabe",    render: renderAufgabe },
+  { label: "Ziel verstehen",       typ: "ziel",       render: renderZiel },
+  { label: "Lösung",               typ: "trenn",      render: (d,el) => renderTrennseite("Lösung der Aufgabe", "Schaue dir die Lösung Schritt für Schritt an. Versuche jeden Schritt zu verstehen – löse noch nichts selbst.", el) },
+  { label: "Lösung",               typ: "loesung",    render: renderLoesung },
+  { label: "Anwendungsbeispiele",  typ: "trenn",      render: (d,el) => renderTrennseite("Anwendungsbeispiele", "Sieh, wo diese Mathematik in der echten Welt auftaucht – das hilft dir, den Sinn hinter der Rechnung zu verstehen.", el) },
+  { label: "Anwendungsbeispiele",  typ: "beispiele",  render: renderBeispiele },
+  { label: "Typische Fehler",      typ: "trenn",      render: (d,el) => renderTrennseite("Typische Fehler", "Hier siehst du, wo Schüler bei dieser Aufgabe am häufigsten stolpern – erkenne sie, bevor sie dir passieren.", el) },
+  { label: "Typische Fehler",      typ: "fehler",     render: renderFehler },
+  { label: "Selbst lösen",         typ: "trenn",      render: (d,el) => renderTrennseite("Jetzt bist du dran", "Löse jetzt eine ähnliche Aufgabe selbst auf Papier. Nutze die Schritte als Gerüst, aber rechne eigenständig.", el) },
+  { label: "Selbst lösen",         typ: "ueben",      render: renderUeben },
+  { label: "Lernkarten",           typ: "trenn",      render: (d,el) => renderTrennseite("Lernkarten", "Teste dein Verständnis: Lies die Frage, denke nach – dann decke die Antwort auf.", el) },
+  { label: "Lernkarten",           typ: "lernkarten", render: renderLernkarten },
+  { label: "Abschlussaufgabe",     typ: "trenn",      render: (d,el) => renderTrennseite("Abschlussaufgabe", "Die letzte Herausforderung: Löse diese Aufgabe vollständig und ohne Hilfe – zeige was du gelernt hast.", el) },
+  { label: "Abschlussaufgabe",     typ: "abschluss",  render: renderAbschluss },
+  { label: "Abgeschlossen",        typ: "glueckwunsch", render: renderGlueckwunsch },
+];
+
+/* ══════════════════════════════════════════════
+   INIT
+══════════════════════════════════════════════ */
+document.getElementById('app-titel').textContent = APP_TITEL;
+document.getElementById('page-title').textContent = APP_TITEL;
+buildListe();
+
+function buildListe() {
+  const el = document.getElementById('screen-list');
+  el.innerHTML = '<p class="list-intro">Wähle eine Aufgabe</p><div class="task-grid" id="task-grid"></div>';
+  const grid = document.getElementById('task-grid');
+  AUFGABEN.forEach((a, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'task-btn';
+    btn.textContent = a.thema;
+    btn.onclick = () => starteAufgabe(i);
+    grid.appendChild(btn);
+  });
+}
+
+function starteAufgabe(idx) {
+  aktAufgabe = AUFGABEN[idx];
+  aktStation = 0; aktSchritt = 0; aktBeispiel = 0;
+  document.getElementById('screen-list').style.display = 'none';
+  document.getElementById('screen-learn').style.display = 'block';
+  zeigeStation();
+  window.scrollTo(0,0);
+}
+
+function zurueck() {
+  document.getElementById('screen-list').style.display = 'block';
+  document.getElementById('screen-learn').style.display = 'none';
+  aktAufgabe = null;
+}
+
+function weiter() {
+  // ── NEU: Typ statt Nummer prüfen ──
+  if (STATIONEN[aktStation].typ === 'loesung' && aktSchritt < aktAufgabe.schritte.length - 1) {
+    aktSchritt++; zeigeStation(); window.scrollTo(0,0); return;
+  }
+  if (STATIONEN[aktStation].typ === 'beispiele' && aktBeispiel < aktAufgabe.beispiele.length - 1) {
+    aktBeispiel++; zeigeStation(); window.scrollTo(0,0); return;
+  }
+  if (aktStation < STATIONEN.length - 1) {
+    aktStation++; aktSchritt = 0; aktBeispiel = 0; zeigeStation(); window.scrollTo(0,0);
+  } else {
+    zurueck();
+  }
+}
+
+function einZurueck() {
+  // ── NEU: Typ statt Nummer prüfen ──
+  if (STATIONEN[aktStation].typ === 'loesung' && aktSchritt > 0) {
+    aktSchritt--; zeigeStation(); window.scrollTo(0,0); return;
+  }
+  if (STATIONEN[aktStation].typ === 'beispiele' && aktBeispiel > 0) {
+    aktBeispiel--; zeigeStation(); window.scrollTo(0,0); return;
+  }
+  if (aktStation > 0) {
+    aktStation--;
+    // Beim Zurückgehen zum letzten Schritt/Beispiel springen
+    if (STATIONEN[aktStation].typ === 'loesung') aktSchritt = aktAufgabe.schritte.length - 1;
+    if (STATIONEN[aktStation].typ === 'beispiele') aktBeispiel = aktAufgabe.beispiele.length - 1;
+    zeigeStation(); window.scrollTo(0,0);
+  } else {
+    zurueck();
+  }
+}
+
+/* ══════════════════════════════════════════════
+   STATION ANZEIGEN
+══════════════════════════════════════════════ */
+function zeigeStation() {
+  const learn = document.getElementById('screen-learn');
+  learn.innerHTML = '';
+
+  const pw = mk('div','progress-wrap');
+  STATIONEN.forEach((_,i) => pw.appendChild(mk('div','prog-seg'+(i<aktStation?' done':i===aktStation?' active':''))));
+  learn.appendChild(pw);
+
+  const lbl = mk('div','station-label');
+  lbl.textContent = STATIONEN[aktStation].label;
+  learn.appendChild(lbl);
+
+  STATIONEN[aktStation].render(aktAufgabe, learn);
+
+  const nav = mk('div','nav-row');
+
+  const back = mk('button','btn-back');
+  back.textContent = '← Aufgabenliste'; back.onclick = zurueck;
+
+  const prev = mk('button','btn-prev');
+  prev.textContent = '← Zurück'; prev.onclick = einZurueck;
+  if (aktStation === 0) { prev.style.opacity = '0.3'; prev.style.pointerEvents = 'none'; }
+
+  const fwd = mk('button','btn-weiter');
+  const letzteStation = aktStation === STATIONEN.length - 1;
+  const letzterSchritt = STATIONEN[aktStation].typ === 'loesung' && aktSchritt === aktAufgabe.schritte.length - 1;
+  const letztesBeispiel = STATIONEN[aktStation].typ === 'beispiele' && aktBeispiel === aktAufgabe.beispiele.length - 1;
+  if (letzteStation) fwd.textContent = 'Fertig ✓';
+  else if (STATIONEN[aktStation].typ === 'loesung' && !letzterSchritt) fwd.textContent = 'Nächster Schritt →';
+  else if (STATIONEN[aktStation].typ === 'beispiele' && !letztesBeispiel) fwd.textContent = 'Nächstes Beispiel →';
+  else fwd.textContent = 'Weiter →';
+  fwd.onclick = weiter;
+
+  nav.appendChild(back); nav.appendChild(prev); nav.appendChild(fwd);
+  learn.appendChild(nav);
+  renderMath(learn);
+}
+
+/* ══════════════════════════════════════════════
+   STATIONEN
+══════════════════════════════════════════════ */
+function renderAufgabe(data, el) {
+  const box = mk('div','content-box');
+  box.innerHTML = '<div class="box-label">Aufgabentext</div><div class="aufgaben-text">'+rt(data.aufgabentext)+'</div>';
+  el.appendChild(box);
+}
+
+function renderZiel(data, el) {
+  const box = mk('div','content-box');
+  box.innerHTML = '<div class="box-label">Ziel dieser Aufgabe</div><div class="ziel-text">'+rt(data.ziel)+'</div>';
+  el.appendChild(box);
+}
+
+function renderLoesung(data, el) {
+  const s = data.schritte[aktSchritt];
+  const n = aktAufgabe.schritte.length;
+  const box = mk('div','content-box');
+  box.innerHTML = '<div class="box-label">Schritt '+(aktSchritt+1)+' von '+n+'</div>'
+    +'<div class="schritt-nr">Schritt '+(aktSchritt+1)+'</div>'
+    +'<div class="schritt-titel">'+t(s.titel)+'</div>'
+    +'<div class="schritt-warum">'+rt(s.warum)+'</div>'
+    +'<div class="schritt-rechnung">'+lz(s.rechnung)+'</div>';
+  if (aktSchritt === n-1) {
+    const erg = mk('div','ergebnis-box'); erg.innerHTML = '$$'+data.endergebnis+'$$'; box.appendChild(erg);
+    const erkl = mk('div',''); erkl.style.cssText='margin-top:18px;padding:14px 16px;border-left:3px solid #c0392b;background:#fef8f8;font-size:0.88rem;'; erkl.textContent = data.erklaerung; box.appendChild(erkl);
+  }
+  el.appendChild(box);
+}
+
+function renderBeispiele(data, el) {
+  const box = mk('div','content-box');
+  box.innerHTML = '<div class="box-label">Anwendungsbeispiel '+(aktBeispiel+1)+' von '+data.beispiele.length+'</div><div style="font-size:0.95rem;line-height:1.85">'+rt(data.beispiele[aktBeispiel])+'</div>';
+  el.appendChild(box);
+}
+
+function renderFehler(data, el) {
+  const box = mk('div','content-box');
+  box.innerHTML = '<div class="box-label">Typische Fehler bei dieser Aufgabe</div>';
+  data.typische_fehler.forEach((f,i) => { const d=mk('div','fehler-item'); d.innerHTML='<strong>Fehler '+(i+1)+':</strong> '+rt(f); box.appendChild(d); });
+  el.appendChild(box);
+}
+
+function renderUeben(data, el) {
+  const u = data.uebung;
+  const box = mk('div','content-box');
+  box.innerHTML = '<div class="box-label">Deine Aufgabe – jetzt selbst lösen</div><div class="aufgaben-text" style="margin-bottom:20px">'+rt(u.aufgabentext)+'</div><div class="ueben-hint">Löse die Aufgabe auf Papier. Die Schritte helfen dir beim Strukturieren:</div>';
+  u.schritte.forEach((s,i) => { const d=mk('div','ueben-schritt'); d.textContent='Schritt '+(i+1)+': '+s.titel; box.appendChild(d); });
+  el.appendChild(box);
+
+  const btn = mk('button','aufdecken-btn'); btn.textContent='Lösung aufdecken ▾'; el.appendChild(btn);
+  const lBox = mk('div','loesung-hidden');
+  u.loesung_schritte.forEach((s,i) => {
+    const sd = mk('div','aufgedeckter-schritt');
+    sd.innerHTML='<div class="schritt-nr">Schritt '+(i+1)+'</div><div class="schritt-titel">'+t(s.titel)+'</div><div class="schritt-warum">'+rt(s.warum)+'</div><div class="schritt-rechnung">'+lz(s.rechnung)+'</div>';
+    lBox.appendChild(sd);
+  });
+  const erg = mk('div','ergebnis-box'); erg.innerHTML='$$'+u.endergebnis+'$$'; lBox.appendChild(erg);
+  el.appendChild(lBox);
+  btn.onclick = () => {
+    const open = lBox.style.display==='block';
+    lBox.style.display = open?'none':'block';
+    btn.textContent = open?'Lösung aufdecken ▾':'Lösung verbergen ▴';
+    if (!open) renderMath(lBox);
+  };
+}
+
+function renderLernkarten(data, el) {
+  const mBox = mk('div','content-box'); mBox.style.marginBottom='16px';
+  mBox.innerHTML='<div class="box-label">Merkhilfe</div><div style="font-size:0.93rem;line-height:1.8">'+rt(data.merkhilfe)+'</div>';
+  el.appendChild(mBox);
+
+  const vBox = mk('div','content-box');
+  vBox.innerHTML='<div class="box-label">Lernkarten – Vorgehen</div>';
+  data.karten_vorgehen.forEach((k) => vBox.appendChild(bauKarte(k)));
+  el.appendChild(vBox);
+
+  const uBox = mk('div','content-box'); uBox.style.marginTop='12px';
+  uBox.innerHTML='<div class="box-label">Lernkarten – Umformungen</div>';
+  data.karten_umformung.forEach((k) => uBox.appendChild(bauKarte(k)));
+  el.appendChild(uBox);
+}
+
+function bauKarte(k) {
+  const karte = mk('div','karte');
+  const front = mk('div','karte-front');
+  front.innerHTML='<span class="karte-frage">'+rt(k.frage)+'</span><span class="karte-icon">▾</span>';
+  const back = mk('div','karte-back'); back.innerHTML = rt(k.antwort);
+  front.onclick = () => { const o=back.classList.contains('open'); back.classList.toggle('open',!o); front.querySelector('.karte-icon').textContent=o?'▾':'▴'; };
+  karte.appendChild(front); karte.appendChild(back);
+  return karte;
+}
+
+/* ══════════════════════════════════════════════
+   NEU: TRENNSEITE
+══════════════════════════════════════════════ */
+function renderTrennseite(titel, text, el) {
+  const box = mk('div','trenn-box');
+  box.innerHTML = '<div class="trenn-titel">' + t(titel) + '</div>'
+    + '<div class="trenn-text">' + t(text) + '</div>';
+  el.appendChild(box);
+}
+
+/* ══════════════════════════════════════════════
+   ABSCHLUSSAUFGABE
+══════════════════════════════════════════════ */
+function renderAbschluss(data, el) {
+  const ab = data.abschlussaufgabe;
+
+  const badge = mk('div','');
+  badge.style.cssText = 'font-size:0.72rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);margin-bottom:20px;';
+  badge.textContent = 'Sachkontext: ' + (ab.sachkontext || '');
+  el.appendChild(badge);
+
+  const aufgBox = mk('div','content-box');
+  aufgBox.innerHTML = '<div class="box-label">Deine Abschlussaufgabe</div>'
+    + '<div class="aufgaben-text" style="margin-bottom:18px">' + rt(ab.aufgabentext) + '</div>'
+    + '<div style="font-size:0.82rem;color:var(--muted);font-style:italic;">Löse die Aufgabe vollständig auf Papier – ohne Hilfestellung. Wenn du fertig bist, decke die Lösung auf.</div>';
+  el.appendChild(aufgBox);
+
+  const btn = mk('button','aufdecken-btn');
+  btn.textContent = 'Lösung aufdecken ▾';
+  el.appendChild(btn);
+
+  const lBox = mk('div','abschluss-loesung');
+
+  if (Array.isArray(ab.loesung_schritte)) {
+    ab.loesung_schritte.forEach((s, i) => {
+      const sd = mk('div','aufgedeckter-schritt');
+      sd.innerHTML = '<div class="schritt-nr">Schritt ' + (i+1) + '</div>'
+        + '<div class="schritt-titel">' + t(s.titel) + '</div>'
+        + '<div class="schritt-warum">' + rt(s.warum) + '</div>'
+        + '<div class="schritt-rechnung">' + lz(s.rechnung) + '</div>';
+      lBox.appendChild(sd);
+    });
+  }
+
+  const erg = mk('div','ergebnis-box');
+  erg.innerHTML = '$$' + (ab.endergebnis || '') + '$$';
+  lBox.appendChild(erg);
+  el.appendChild(lBox);
+
+  btn.onclick = () => {
+    const open = lBox.style.display === 'block';
+    lBox.style.display = open ? 'none' : 'block';
+    btn.textContent = open ? 'Lösung aufdecken ▾' : 'Lösung verbergen ▴';
+    if (!open) renderMath(lBox);
+  };
+}
+
+/* ══════════════════════════════════════════════
+   GLÜCKWUNSCH
+══════════════════════════════════════════════ */
+function renderGlueckwunsch(data, el) {
+  const box = mk('div','glueckwunsch-box');
+  box.innerHTML = '<div class="glueckwunsch-icon">✓</div>'
+    + '<div class="glueckwunsch-titel">Sehr gut gemacht!</div>'
+    + '<div class="glueckwunsch-text">'
+    + 'Du hast die gesamte Aufgabe durchgearbeitet – Rechenweg verstanden, geübt und eigenständig gelöst.'
+    + '<br><br>Weiter so. Zum nächsten Thema einfach zur Aufgabenliste zurückkehren.'
+    + '</div>';
+  el.appendChild(box);
+}
+
+/* ══════════════════════════════════════════════
+   HILFE
+══════════════════════════════════════════════ */
+function mk(tag,cls) { const e=document.createElement(tag); if(cls)e.className=cls; return e; }
+
+function t(s) { if(!s)return''; return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function rt(s) {
+  if(!s) return '';
+  const parts = [];
+  let rest = String(s);
+  const re = /(\$\$[\s\S]*?\$\$|\$[^$\n]+?\$)/g;
+  let last = 0, m;
+  while ((m = re.exec(rest)) !== null) {
+    if (m.index > last) {
+      parts.push(rest.slice(last, m.index)
+        .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'));
+    }
+    parts.push(m[0]);
+    last = m.index + m[0].length;
+  }
+  if (last < rest.length) {
+    parts.push(rest.slice(last)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'));
+  }
+  return parts.join('');
+}
+
+function lz(s) { if(!s)return''; return String(s).split('\\\\').map(z=>'<div style="margin:0.3em 0">$$'+z.trim()+'$$</div>').join(''); }
+function renderMath(el) { renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false,strict:false}); }
+</script>
+</body>
+</html>

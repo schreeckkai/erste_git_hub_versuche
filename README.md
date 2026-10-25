@@ -22,3 +22,19 @@ Dateisnapshots vom 14. Oktober 2026. Fünf Module konnten übernommen werden. Di
 - `LKGKGrundlagenVektorenQ2SEKhfT`
 - `QuizzGKgeometrischeK-rperQ2SEKhfT`
 - `QuizzGKGrundlagenVektorenQ2SEKhfT`
+
+## Zusammengeführte Versuchsprojekte (25.10.2026)
+
+Die folgenden früheren Einzel-Repositories sind hier als getrennte Unterordner gesammelt. Es handelt sich um historische Versuche, nicht um die aktuellen Bewerbungsprojekte.
+
+| Ordner | Einordnung |
+|---|---|
+| [LineareAlgebraApp](LineareAlgebraApp/) | Ältere App-Version; das aktuelle Hauptprojekt ist [mathe-tutor](https://github.com/schreeckkai/mathe-tutor). |
+| [wiki](wiki/) | Früher Strukturversuch. Nicht die lokal gepflegten Obsidian-Wissenssysteme. |
+| [moodle](moodle/) | Sammlung früher Moodle-Grafiken. |
+| [python](python/) | Das Quell-Repository war leer; der Ordner dokumentiert diesen Stand. |
+| [AppAnalysisLK2025B1](AppAnalysisLK2025B1/) | Früher Analysis-App-Versuch. |
+
+Übernommen wurde der vollständige Dateistand des jeweiligen Standardbranches einschließlich Binärdateien. Die bisherigen Dateien dieses Sammel-Repositories bleiben erhalten. Die Commit-Historien, Issues und Repository-Einstellungen wurden nicht importiert; die Original-Repositories wurden nicht gelöscht. Quell-Commits und Datei-Prüfsummen stehen in [IMPORT-2026-10-25.json](IMPORT-2026-10-25.json).
+
+README-Texte und Links innerhalb der übernommenen Ordner sind historische Originalstände; sie können noch auf die früheren Einzel-Repositories verweisen. Insbesondere die Unterrichtserfahrung mit der endgültigen visuellen App bezieht sich auf `mathe-tutor`, nicht automatisch auf die ältere `LineareAlgebraApp`.

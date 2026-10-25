@@ -1,0 +1,198 @@
+{
+  "date": "2026-10-25",
+  "sources": [
+    {
+      "repository": "LineareAlgebraApp",
+      "branch": "main",
+      "commit": "61b0d762168ae41a39801a4c2f5fbe2104c6a3d7",
+      "files": [
+        {
+          "path": "README.md",
+          "sha": "6b1d60ca75899d2cc12bab7579a5addf3852173b"
+        },
+        {
+          "path": "index.html",
+          "sha": "ce5f2796713d556864ed62242e263aee5d445110"
+        }
+      ]
+    },
+    {
+      "repository": "wiki",
+      "branch": "main",
+      "commit": "52b2bff74e98f031610d0a83f222c417f3bc2b3b",
+      "files": [
+        {
+          "path": "E1-E2_Grundlagen_der_Analysis/E.1_Funktionen_und_ihre_Darstellung/README.md",
+          "sha": "ef5524d1b0d5b34657eb88142e10d2d6527ce755"
+        },
+        {
+          "path": "E1-E2_Grundlagen_der_Analysis/E.2_Einfuehrung_des_Ableitungsbegriffs/README.md",
+          "sha": "30bdac373a13340a32aa2d111312e948f419f6ae"
+        },
+        {
+          "path": "E1-E2_Grundlagen_der_Analysis/E.3_Anwendungen_des_Ableitungsbegriffs/README.md",
+          "sha": "d479178ffd0dfd870634c9e38fc32017b5deb86c"
+        },
+        {
+          "path": "E1-E2_Grundlagen_der_Analysis/E.4_Exponentialfunktionen/README.md",
+          "sha": "2131ca1c05bd0791fbad00e3aa7127185d9bb35b"
+        },
+        {
+          "path": "E1-E2_Grundlagen_der_Analysis/E.5_Trigonometrische_Funktionen/README.md",
+          "sha": "b6c37d093f1b017eed206758c628f81cd045aadf"
+        },
+        {
+          "path": "E1-E2_Grundlagen_der_Analysis/E.6_Weitere_Verfahren_zum_Losen_von_Gleichungen/README.md",
+          "sha": "ccae55452308bec342e6f32439115ea3e51e0c90"
+        },
+        {
+          "path": "E1-E2_Grundlagen_der_Analysis/E.7_Folgen_und_Reihen/README.md",
+          "sha": "71a9c3a0c06e4800882595e3f742129c76077f74"
+        },
+        {
+          "path": "E1-E2_Grundlagen_der_Analysis/README.md",
+          "sha": "d6735faae56355a467c6f095e41abd90d5184e12"
+        },
+        {
+          "path": "Q1_Analysis/Q1.1_Einfuehrung_in_die_Integralrechnung/README.md",
+          "sha": "6754548d6f82d3805bcb3558e63d41afdf52101d"
+        },
+        {
+          "path": "Q1_Analysis/Q1.2_Anwendungen_der_Integralrechnung/README.md",
+          "sha": "180448ebbc2a8e4c322fc79e9832d89ad9f626ac"
+        },
+        {
+          "path": "Q1_Analysis/Q1.3_Vertiefung_der_Differenzial-und_Integralrechnung/README.md",
+          "sha": "7a4048e33ada71d344f5733ce120224f60755a6c"
+        },
+        {
+          "path": "Q1_Analysis/Q1.4_Integrationsmethoden/README.md",
+          "sha": "ce9750bf080b303155dd2e15d73bf5bbc6c212a1"
+        },
+        {
+          "path": "Q1_Analysis/Q1.5_Gewoehnliche_Differentialgleichungen/README.md",
+          "sha": "6e0c54946f01752e60af30114161ef7fcabc3fba"
+        },
+        {
+          "path": "Q1_Analysis/README.md",
+          "sha": "6d864fb1e7d3e2ae4a9760a07420e93d4d588a19"
+        },
+        {
+          "path": "Q2_Analytische_Geometrie_Lineare_Algebra/Q2.1_Vertiefung_der_Analysis/README.md",
+          "sha": "da40cddd2003289e05b9028b0b81bbb66476c9f9"
+        },
+        {
+          "path": "Q2_Analytische_Geometrie_Lineare_Algebra/Q2.2_Orientieren_und_Bewegen_im_Raum/README.md",
+          "sha": "582056254785772c1e3ec45328fd128a74317c11"
+        },
+        {
+          "path": "Q2_Analytische_Geometrie_Lineare_Algebra/Q2.3_Geraden_und_Ebenen_im_Raum/README.md",
+          "sha": "aeef6c038746e790a837d0790ea7446acbf47e7f"
+        },
+        {
+          "path": "Q2_Analytische_Geometrie_Lineare_Algebra/Q2.4_Matrizen_zur_Beschreibung_von_Uebergangsprozessen/README.md",
+          "sha": "acc631b668b11e3fa7359f5940c16ce44cc28f83"
+        },
+        {
+          "path": "Q2_Analytische_Geometrie_Lineare_Algebra/Q2.5_Matrizen_zur_Darstellung_linearer_geometrischer_Abbildungen/README.md",
+          "sha": "f6f4b5d5c23a7493c33d7bd609b325b2fc9415f1"
+        },
+        {
+          "path": "Q2_Analytische_Geometrie_Lineare_Algebra/README.md",
+          "sha": "f37cc694e61bf81aee9212fb01f29f2511a0bbce"
+        },
+        {
+          "path": "Q3_Stochastik/Q3.1_Grundlegende_Begriffe_und_Methoden_der_Stochastik/README.md",
+          "sha": "5ba34741d15fa38629cac251f51709f5a84497cb"
+        },
+        {
+          "path": "Q3_Stochastik/Q3.2_Wahrscheinlichkeitsverteilungen/README.md",
+          "sha": "833cfa856bbb1e06bae9ac7b6a97d39f73eeee4d"
+        },
+        {
+          "path": "Q3_Stochastik/Q3.3_Hypothesentests/README.md",
+          "sha": "8f20a5268e87d4051e7d2e0fbc1c31e07ca9b3f5"
+        },
+        {
+          "path": "Q3_Stochastik/Q3.4_Prognose-und_Konfidenzintervalle/README.md",
+          "sha": "969ccb2aff7a82b34899b8e3be91a6d3132b7125"
+        },
+        {
+          "path": "Q3_Stochastik/Q3.5_Statistik_und_weitere_Wahrscheinlichkeitsverteilungen/README.md",
+          "sha": "72a935d5470d94c1cbb6f596531db5b0a53b3050"
+        },
+        {
+          "path": "Q3_Stochastik/README.md",
+          "sha": "bb59ad7dfdccb6dac58f6c25d25f5329cce9a3c7"
+        },
+        {
+          "path": "Q4_Funktionenscharen_Problemlösen_Argumentieren/Q4.1_Funktionenscharen/README.md",
+          "sha": "cf144177664eec6d89c3f475de82a651114f9ba8"
+        },
+        {
+          "path": "Q4_Funktionenscharen_Problemlösen_Argumentieren/Q4.2_Problemlösen_und_Argumentieren/README.md",
+          "sha": "7eb93784562e663533752fb59634eb58c3dbad09"
+        },
+        {
+          "path": "Q4_Funktionenscharen_Problemlösen_Argumentieren/Q4.3_Komplexe_Zahlen/README.md",
+          "sha": "e3d39c8b76450e3a9aa9511381fe11bd8ffca144"
+        },
+        {
+          "path": "Q4_Funktionenscharen_Problemlösen_Argumentieren/README.md",
+          "sha": "186b58ebf1cb8cc597c5617bb48e6a915df9c3ed"
+        },
+        {
+          "path": "README.md",
+          "sha": "f35d24f606cab3cccf40813f931cd4e0d4dfc1db"
+        }
+      ]
+    },
+    {
+      "repository": "moodle",
+      "branch": "main",
+      "commit": "27a960b2811b3e397610c9d3fdf3d686956bdb8c",
+      "files": [
+        {
+          "path": "GrundlagenBanner_ManimCE_v0.21.0.png",
+          "sha": "e88f890540320a6280b8b9e6671ad710ca298cd8"
+        },
+        {
+          "path": "KursBanner_ManimCE_v0.21.0.png",
+          "sha": "09074f019d89af0c31e95c3d7132be576247d46d"
+        },
+        {
+          "path": "KursKarte_ManimCE_v0.21.0.png",
+          "sha": "9a29a6825939b27671176f2d4b031a12a13ac09e"
+        },
+        {
+          "path": "Q23Banner_ManimCE_v0.21.0.png",
+          "sha": "e7e5124f19bbe086cdfe275be8e07b99ea3fa6fb"
+        },
+        {
+          "path": "ThemenBanner_ManimCE_v0.21.0.png",
+          "sha": "9c068db68e10956c6e98c2656ab71c942cdc20e0"
+        },
+        {
+          "path": "moodle_lgs_banner.png",
+          "sha": "20d5d9e504e0dae5f83b49edc7afb4cd982f7488"
+        }
+      ]
+    },
+    {
+      "repository": "AppAnalysisLK2025B1",
+      "branch": "main",
+      "commit": "520411b05f89072508c29db30e5d2a6b54f00e19",
+      "files": [
+        {
+          "path": "README.md",
+          "sha": "8744cfb14e99ceae27c07251a7604e232a72be66"
+        },
+        {
+          "path": "index.html",
+          "sha": "22d25ec065ba60772b16ae35f25a3955d729ec26"
+        }
+      ]
+    }
+  ],
+  "empty_repository": "python"
+}
