@@ -1,0 +1,9 @@
+# Wortweise Aussprache-Korrekturen.
+# Linke Seite: Wort im Skript. Rechte Seite: Ersatz, den die Stimme ausspricht.
+# Die Folie zeigt weiterhin den ursprünglichen Text.
+# Groß-/Kleinschreibung ist egal. Längere Einträge gewinnen vor kürzeren.
+#
+# Beispiele:
+# "Software": "Softwär"
+# "Meeting": "Mieting"
+# "Quadrant": "Kwadrant"
