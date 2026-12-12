@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="dark">
   <title>BeatLab – Beat-Maker mit Vocals im Browser</title>
-  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
   <div class="app">
@@ -66,6 +66,7 @@
           <option value="7">Beat läuft</option>
         </select>
         <button id="recBtn" class="btn danger hidden" type="button">⏺ Aufnehmen</button>
+        <button id="testVoiceBtn" class="btn" type="button">🔊 Stimme testen</button>
         <span id="recStatus" class="status"></span>
         <input id="voxText" type="text" maxlength="200" placeholder="Satz, der im Takt gesprochen wird …" aria-label="Text für Sprechen-Modus">
         <label class="mini">Stimme <input id="voicePitch" type="range" min="0" max="2" step="0.1" value="1"></label>
@@ -85,8 +86,8 @@
     <p class="hint">Leertaste = Play/Stop · Klicke Steps an/aus · Klicke auf einen Spur-Namen zum Stummschalten · 16 Steps = 1 Takt</p>
   </div>
 
-  <script src="logic.js?v=4"></script>
-  <script src="audio.js?v=4"></script>
-  <script src="app.js?v=4"></script>
+  <script src="logic.js?v=5"></script>
+  <script src="audio.js?v=5"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>
