@@ -31,7 +31,7 @@ body {
 .app { max-width: 980px; margin: 0 auto; padding: 26px 20px 50px; }
 
 /* ===== Header & Transport ===== */
-.header { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin-bottom: 18px; }
+.header { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin-bottom: 16px; }
 .brand { display: flex; align-items: center; gap: 14px; }
 .logo { font-size: 34px; }
 .header h1 { font-size: 26px; margin: 0; letter-spacing: 0.5px; }
@@ -54,9 +54,19 @@ body {
 .ctl strong { color: var(--text); }
 input[type="range"] { accent-color: var(--accent); width: 100%; cursor: pointer; }
 
-/* ===== Pattern-Bar ===== */
-.pattern-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+/* ===== Pattern- & Studio-Bar ===== */
+.pattern-bar, .studio-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.pattern-bar { }
+.studio-bar { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px; }
 .spacer { flex: 1; }
+
+.group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding-right: 14px; border-right: 1px solid var(--border); }
+.group:last-child { border-right: none; }
+.group-title { font-size: 13px; font-weight: 700; color: var(--muted); }
+
+.mini { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+.mini input[type="range"] { width: 90px; }
+.mini strong { color: var(--text); }
 
 select, input[type="text"] {
   background: rgba(0, 0, 0, 0.3); border: 1px solid var(--border); border-radius: 10px;
@@ -65,7 +75,11 @@ select, input[type="text"] {
 select:focus, input[type="text"]:focus { border-color: var(--accent); }
 input[type="text"]::placeholder { color: var(--muted); }
 input[type="text"].shake { animation: shake 0.35s; border-color: var(--accent2); }
+input[type="checkbox"] { accent-color: var(--accent2); width: 16px; height: 16px; cursor: pointer; }
 @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+.hidden { display: none !important; }
+.status { font-size: 12px; color: var(--teal); }
 
 .btn {
   background: rgba(255, 255, 255, 0.07); border: 1px solid var(--border); color: var(--text);
@@ -75,6 +89,9 @@ input[type="text"].shake { animation: shake 0.35s; border-color: var(--accent2);
 .btn:hover { background: var(--card-hover); }
 .btn:active { transform: scale(0.96); }
 .btn.danger:hover { border-color: var(--accent2); color: var(--accent2); }
+.btn.recording { background: var(--accent2); border-color: var(--accent2); color: #fff; animation: pulse 1s infinite; }
+@keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(255,77,109,0.6); } 50% { box-shadow: 0 0 0 8px rgba(255,77,109,0); } }
+.btn:disabled { opacity: 0.5; cursor: wait; }
 
 /* ===== Step-Grid ===== */
 .grid { display: flex; flex-direction: column; gap: 10px; }
@@ -82,7 +99,12 @@ input[type="text"].shake { animation: shake 0.35s; border-color: var(--accent2);
   display: grid; grid-template-columns: 110px 1fr; gap: 12px; align-items: center;
   background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px;
 }
-.track-label { font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
+.track-label {
+  font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase;
+  letter-spacing: 0.6px; cursor: pointer; user-select: none; transition: opacity 0.2s;
+}
+.track-label:hover { color: var(--text); }
+.track-label.muted { text-decoration: line-through; opacity: 0.4; }
 
 .steps { display: grid; grid-template-columns: repeat(16, 1fr); gap: 6px; }
 .step {
@@ -98,6 +120,10 @@ input[type="text"].shake { animation: shake 0.35s; border-color: var(--accent2);
   box-shadow: 0 0 10px rgba(185, 103, 255, 0.55);
 }
 .step.on.beat { box-shadow: 0 0 14px rgba(255, 77, 109, 0.7); }
+.track-row[data-track="vox"] .step.on {
+  background: linear-gradient(135deg, var(--teal), #2a9d8f);
+  box-shadow: 0 0 10px rgba(69, 208, 192, 0.55);
+}
 .step.playhead { outline: 2px solid var(--teal); outline-offset: 1px; }
 .step.on.playhead { box-shadow: 0 0 18px var(--teal); }
 
@@ -111,6 +137,7 @@ input[type="text"].shake { animation: shake 0.35s; border-color: var(--accent2);
   .steps { gap: 3px; }
   .play-btn { width: 52px; height: 52px; }
   .ctl { min-width: 100px; }
+  .group { border-right: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
