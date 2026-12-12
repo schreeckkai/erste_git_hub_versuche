@@ -254,6 +254,8 @@
 
   function fillVoxPresets() {
     const sel = $('#voxPresetSelect');
+    if (!sel) return;
+    if (sel.options.length > 1) return; // schon statisch im HTML befüllt
     sel.innerHTML = '<option value="">Vocal-Preset …</option>';
     L.VOX_PRESETS.forEach(function (p, i) {
       const o = document.createElement('option');
@@ -414,6 +416,10 @@
     $('#voxPresetSelect').addEventListener('change', function () {
       const p = L.VOX_PRESETS[Number($('#voxPresetSelect').value)];
       if (!p) return;
+      // Preset nur im Sprech-Modus sinnvoll -> automatisch umschalten
+      state.voxMode = 'say';
+      $('#voxMode').value = 'say';
+      syncVoxMode();
       state.voxText = p.text;
       $('#voxText').value = p.text;
       wordIdx = 0;
