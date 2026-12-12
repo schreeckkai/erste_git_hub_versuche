@@ -1,37 +1,84 @@
-/* ===== BeatLab – UI, Persistenz (localStorage), Playhead-Visualisierung ===== */
+/* ===== BeatLab – UI, Persistenz (localStorage), Vox (Aufnahme/Sprache), Export ===== */
 (function () {
   'use strict';
 
   const L = window.BeatLogic;
+  const A = window.BeatAudio;
   const $ = function (s) { return document.querySelector(s); };
-  const engine = new window.BeatEngine();
-  const STORE_KEY = 'beatlab.v1';
+  const engine = new A.BeatEngine();
+  const STORE_KEY = 'beatlab.v2';
+  const OLD_KEY = 'beatlab.v1';
 
   const state = {
     pattern: L.createEmptyPattern(L.DEFAULT_BPM),
     swing: 0,
-    saved: {}, // name -> pattern
+    muted: {},        // track -> true
+    bassSemi: 0,
+    reverbOn: false,
+    reverbWet: 0.25,
+    voxMode: 'say',   // 'say' | 'rec'
+    voxText: '',
+    voicePitch: 1,
+    voiceRate: 1,
+    saved: {},        // name -> pattern
+    voxRecB64: null,  // Base64 der Aufnahme
   };
+
+  let mediaRec = null;
+  let recChunks = [];
+  let recording = false;
+  let wordIdx = 0;
+  let lastStep = -1;
 
   /* ---------- Persistenz ---------- */
   function load() {
     try {
-      const raw = localStorage.getItem(STORE_KEY);
+      const raw = localStorage.getItem(STORE_KEY) || localStorage.getItem(OLD_KEY);
       if (!raw) return;
       const d = JSON.parse(raw);
       const p = L.deserialize(JSON.stringify(d.pattern));
       if (p) state.pattern = p;
       state.swing = Math.min(0.6, Math.max(0, Number(d.swing) || 0));
+      if (d.muted && typeof d.muted === 'object') state.muted = d.muted;
+      state.bassSemi = Math.min(12, Math.max(-12, Number(d.bassSemi) || 0));
+      state.reverbOn = !!d.reverbOn;
+      state.reverbWet = Math.min(1, Math.max(0, Number(d.reverbWet) || 0));
+      state.voxMode = d.voxMode === 'rec' ? 'rec' : 'say';
+      state.voxText = String(d.voxText || '');
+      state.voicePitch = Number(d.voicePitch) || 1;
+      state.voiceRate = Number(d.voiceRate) || 1;
       if (d.saved && typeof d.saved === 'object') state.saved = d.saved;
+      if (typeof d.voxRecB64 === 'string') state.voxRecB64 = d.voxRecB64;
     } catch (e) { console.warn('Konnte Speicher nicht laden:', e); }
   }
 
   function save() {
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify({
-        pattern: state.pattern, swing: state.swing, saved: state.saved,
+        pattern: state.pattern, swing: state.swing, muted: state.muted,
+        bassSemi: state.bassSemi, reverbOn: state.reverbOn, reverbWet: state.reverbWet,
+        voxMode: state.voxMode, voxText: state.voxText,
+        voicePitch: state.voicePitch, voiceRate: state.voiceRate,
+        saved: state.saved, voxRecB64: state.voxRecB64,
       }));
     } catch (e) { console.warn('Speichern fehlgeschlagen:', e); }
+  }
+
+  /* Base64 <-> ArrayBuffer (für die gespeicherte Aufnahme) */
+  function b64ToArrayBuffer(b64) {
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes.buffer;
+  }
+  function arrayBufferToB64(buf) {
+    const bytes = new Uint8Array(buf);
+    let bin = '';
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(bin);
   }
 
   /* ---------- Step-Grid ---------- */
@@ -44,8 +91,15 @@
       row.dataset.track = track;
 
       const label = document.createElement('div');
-      label.className = 'track-label';
+      label.className = 'track-label' + (state.muted[track] ? ' muted' : '');
       label.textContent = L.TRACK_LABELS[track];
+      label.title = 'Klicken = Spur stumm/laut';
+      label.addEventListener('click', function () {
+        state.muted[track] = !state.muted[track];
+        engine.muted = state.muted;
+        label.classList.toggle('muted', !!state.muted[track]);
+        save();
+      });
       row.appendChild(label);
 
       const steps = document.createElement('div');
@@ -71,6 +125,7 @@
   function renderGrid() {
     document.querySelectorAll('.track-row').forEach(function (row) {
       const track = row.dataset.track;
+      row.querySelector('.track-label').classList.toggle('muted', !!state.muted[track]);
       row.querySelectorAll('.step').forEach(function (b) {
         b.classList.toggle('on', !!state.pattern.tracks[track][Number(b.dataset.step)]);
       });
@@ -86,6 +141,8 @@
   function togglePlay() {
     if (engine.playing) {
       engine.stop();
+      window.speechSynthesis && window.speechSynthesis.cancel();
+      lastStep = -1;
     } else {
       engine.bpm = state.pattern.bpm;
       engine.swing = state.swing;
@@ -94,16 +151,94 @@
     updatePlayBtn();
   }
 
-  /* Playhead: hebt pro rAF-Frame den aktuellen Step hervor */
+  /* Pro Step: Vox-Sprechmodus anspringen */
+  function onStep(s) {
+    if (state.voxMode === 'say' && state.pattern.tracks.vox[s] && window.speechSynthesis) {
+      const words = L.wordSplit(state.voxText);
+      if (words.length) {
+        const u = new SpeechSynthesisUtterance(words[wordIdx % words.length]);
+        u.pitch = state.voicePitch;
+        u.rate = state.voiceRate;
+        u.lang = 'de-DE';
+        wordIdx++;
+        window.speechSynthesis.speak(u);
+      }
+    }
+  }
+
+  /* Playhead + Step-Events */
   function raf() {
     if (engine.playing) {
+      const s = engine.currentStep;
       document.querySelectorAll('.step.playhead').forEach(function (el) { el.classList.remove('playhead'); });
       document.querySelectorAll('.track-row').forEach(function (row) {
-        const el = row.querySelector('.step[data-step="' + engine.currentStep + '"]');
+        const el = row.querySelector('.step[data-step="' + s + '"]');
         if (el) el.classList.add('playhead');
       });
+      if (s !== lastStep) { lastStep = s; onStep(s); }
     }
     requestAnimationFrame(raf);
+  }
+
+  /* ---------- Vox: Aufnahme ---------- */
+  function setRecStatus(msg) { $('#recStatus').textContent = msg; }
+
+  async function toggleRecording() {
+    if (recording) {
+      mediaRec.stop();
+      recording = false;
+      $('#recBtn').textContent = '⏺ Aufnehmen';
+      $('#recBtn').classList.remove('recording');
+      setRecStatus('verarbeite …');
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      mediaRec = new MediaRecorder(stream);
+      recChunks = [];
+      mediaRec.ondataavailable = function (e) { if (e.data.size) recChunks.push(e.data); };
+      mediaRec.onstop = async function () {
+        stream.getTracks().forEach(function (t) { t.stop(); });
+        try {
+          const blob = new Blob(recChunks, { type: mediaRec.mimeType || 'audio/webm' });
+          const ab = await blob.arrayBuffer();
+          engine.ensure();
+          engine.setVoxBuffer(await engine.ctx.decodeAudioData(ab));
+          state.voxRecB64 = arrayBufferToB64(ab);
+          save();
+          setRecStatus('Aufnahme gespeichert (' + (ab.byteLength / 1024).toFixed(0) + ' KB) – Vox-Steps spielen sie ab');
+        } catch (e) {
+          setRecStatus('Fehler: Aufnahme konnte nicht dekodiert werden');
+          console.warn(e);
+        }
+      };
+      mediaRec.start();
+      recording = true;
+      $('#recBtn').textContent = '⏹ Stop';
+      $('#recBtn').classList.add('recording');
+      setRecStatus('Aufnahme läuft …');
+    } catch (e) {
+      setRecStatus('Mikrofon nicht verfügbar (erlauben/HTTPS nötig)');
+      console.warn(e);
+    }
+  }
+
+  async function restoreRecording() {
+    if (!state.voxRecB64) return;
+    try {
+      engine.ensure();
+      engine.setVoxBuffer(await engine.ctx.decodeAudioData(b64ToArrayBuffer(state.voxRecB64)));
+      setRecStatus('Aufnahme geladen (' + (state.voxRecB64.length * 3 / 4 / 1024).toFixed(0) + ' KB)');
+    } catch (e) { console.warn('Aufnahme konnte nicht geladen werden:', e); }
+  }
+
+  /* ---------- Vox: Modus ---------- */
+  function syncVoxMode() {
+    const say = state.voxMode === 'say';
+    $('#voxText').classList.toggle('hidden', !say);
+    $('#voicePitch').parentElement.classList.toggle('hidden', !say);
+    $('#voiceRate').parentElement.classList.toggle('hidden', !say);
+    $('#recBtn').classList.toggle('hidden', say);
   }
 
   /* ---------- Presets & Gespeicherte Patterns ---------- */
@@ -133,6 +268,56 @@
     engine.bpm = state.pattern.bpm;
   }
 
+  function syncStudioControls() {
+    $('#swing').value = String(Math.round(state.swing * 100));
+    $('#swingVal').textContent = Math.round(state.swing * 100) + '%';
+    $('#bassSemi').value = String(state.bassSemi);
+    $('#semiVal').textContent = (state.bassSemi >= 0 ? '+' : '') + state.bassSemi;
+    $('#reverbOn').checked = state.reverbOn;
+    $('#reverbWet').value = String(Math.round(state.reverbWet * 100));
+    $('#voxMode').value = state.voxMode;
+    $('#voxText').value = state.voxText;
+    $('#voicePitch').value = String(state.voicePitch);
+    $('#voiceRate').value = String(state.voiceRate);
+    engine.muted = state.muted;
+    engine.bassSemi = state.bassSemi;
+    engine.swing = state.swing;
+    engine.setReverb(state.reverbOn, state.reverbWet);
+    syncVoxMode();
+  }
+
+  /* ---------- WAV-Export ---------- */
+  async function exportWav() {
+    const btn = $('#exportBtn');
+    btn.disabled = true;
+    btn.textContent = '⏳ rendert …';
+    try {
+      const buf = await A.renderOffline(state.pattern, {
+        loops: 2,
+        swing: state.swing,
+        bassSemi: state.bassSemi,
+        muted: state.muted,
+        voxBuf: engine.voxBuf,
+        volume: engine.volume,
+        reverbOn: state.reverbOn,
+        reverbWet: state.reverbWet,
+      });
+      const wav = A.bufferToWav(buf);
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(wav);
+      a.download = 'beatlab-' + state.pattern.bpm + 'bpm.wav';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+      btn.textContent = '✅ WAV gespeichert';
+    } catch (e) {
+      console.warn(e);
+      btn.textContent = '❌ Fehler beim Export';
+    }
+    setTimeout(function () { btn.disabled = false; btn.textContent = '⬇ WAV exportieren (2 Takte)'; }, 2000);
+  }
+
+  /* ---------- Events ---------- */
   function bindControls() {
     $('#playBtn').addEventListener('click', togglePlay);
     document.addEventListener('keydown', function (ev) {
@@ -208,6 +393,48 @@
         save();
       }
     });
+
+    // Vox
+    $('#voxMode').addEventListener('change', function () {
+      state.voxMode = $('#voxMode').value;
+      syncVoxMode();
+      save();
+    });
+    $('#recBtn').addEventListener('click', toggleRecording);
+    $('#voxText').addEventListener('input', function () {
+      state.voxText = $('#voxText').value;
+      wordIdx = 0;
+      save();
+    });
+    $('#voicePitch').addEventListener('input', function () {
+      state.voicePitch = Number($('#voicePitch').value);
+      save();
+    });
+    $('#voiceRate').addEventListener('input', function () {
+      state.voiceRate = Number($('#voiceRate').value);
+      save();
+    });
+
+    // FX & Export
+    $('#reverbOn').addEventListener('change', function () {
+      state.reverbOn = $('#reverbOn').checked;
+      engine.ensure();
+      engine.setReverb(state.reverbOn, state.reverbWet);
+      save();
+    });
+    $('#reverbWet').addEventListener('input', function () {
+      state.reverbWet = Number($('#reverbWet').value) / 100;
+      engine.ensure();
+      engine.setReverb(state.reverbOn, state.reverbWet);
+      save();
+    });
+    $('#bassSemi').addEventListener('input', function () {
+      state.bassSemi = Number($('#bassSemi').value);
+      engine.bassSemi = state.bassSemi;
+      $('#semiVal').textContent = (state.bassSemi >= 0 ? '+' : '') + state.bassSemi;
+      save();
+    });
+    $('#exportBtn').addEventListener('click', exportWav);
   }
 
   /* ---------- Start ---------- */
@@ -218,11 +445,10 @@
     fillPresetSelect();
     fillSavedSelect();
     syncControlsFromPattern();
-    $('#swing').value = String(Math.round(state.swing * 100));
-    $('#swingVal').textContent = Math.round(state.swing * 100) + '%';
-    engine.swing = state.swing;
+    syncStudioControls();
     bindControls();
     updatePlayBtn();
+    restoreRecording();
     requestAnimationFrame(raf);
   }
 
