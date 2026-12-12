@@ -13,7 +13,7 @@ Step-Sequencer komplett im Browser. Alle Drums werden live per **WebAudio API** 
 - **9 Spuren × 16 Steps** (1 Takt, 16tel): Kick, Snare, Clap, Hi-Hat, Open Hi-Hat, Tom, Perc, 808-Bass, 🎤 Vox
 - **🎤 Vox – zwei Modi:**
   - *Aufnehmen:* Mikrofon (getUserMedia + MediaRecorder) → Aufnahme wird als Sample auf den Vox-Steps abgespielt und bleibt gespeichert (localStorage). Mikrofon braucht HTTPS oder localhost.
-  - *Sprechen:* Text eingeben → die Stimme (SpeechSynthesis) liest die Wörter im Takt der aktiven Vox-Steps vor, mit Pitch- und Tempo-Regler.
+  - *Sprechen:* Text eingeben **oder fertiges Vocal-Preset wählen** (z. B. „Yo let's go", „Boom shakalaka", „Skrrt skrrt", „Los geht's") → die Stimme (SpeechSynthesis) liest die Wörter im Takt der aktiven Vox-Steps vor, mit Pitch- und Tempo-Regler.
 - **Transport:** Play/Stop (auch Leertaste), BPM 40–200, Swing 0–60 %, Lautstärke
 - **Pro Spur stummschalten** (Klick auf den Spur-Namen)
 - **FX:** Hall (Convolver-Reverb mit selbst erzeugtem Impuls), Wet-Regler; 808-Stimmung in Halbtönen (−12…+12)

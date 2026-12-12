@@ -79,6 +79,11 @@ ok(migrated && migrated.tracks.vox.length === 16 && migrated.tracks.tom.length =
 ok(migrated.tracks.kick[0] === true, 'alte Werte bleiben erhalten');
 ok(L.deserialize(JSON.stringify({ bpm: 9999, tracks: L.createEmptyPattern().tracks })).bpm === 300, 'BPM wird geklemmt');
 
+// --- Vox-Presets ---
+ok(Array.isArray(L.VOX_PRESETS) && L.VOX_PRESETS.length >= 5, 'mindestens 5 Vocal-Presets, got ' + (L.VOX_PRESETS || []).length);
+ok(L.VOX_PRESETS.every(p => p.name && typeof p.text === 'string' && L.wordSplit(p.text).length >= 1), 'jedes Preset hat Namen + sprechbaren Text');
+ok(new Set(L.VOX_PRESETS.map(p => p.name)).size === L.VOX_PRESETS.length, 'Preset-Namen eindeutig');
+
 console.log('---');
 console.log(passed + ' bestanden, ' + failed + ' fehlgeschlagen');
 process.exit(failed ? 1 : 0);
