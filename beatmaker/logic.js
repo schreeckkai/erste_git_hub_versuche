@@ -154,6 +154,18 @@
     },
   };
 
+  /* ===== Vorgefertigte Vocals (für den Sprech-Modus der Vox-Spur) ===== */
+  const VOX_PRESETS = [
+    { name: "Yo – Let's go", text: "Yo, let's go! Yo, let's go!" },
+    { name: 'Boom Shakalaka', text: 'Boom shakalaka! Boom shakalaka!' },
+    { name: 'Drop the Bass', text: 'Drop the bass! Drop the bass!' },
+    { name: 'Skrrt Skrrt', text: 'Skrrt, skrrt! Skrrt, skrrt!' },
+    { name: 'Yeah Boy', text: 'Yeah boy! Yeah boy!' },
+    { name: "Los geht's", text: "Los geht's! Volle Pulle, los geht's!" },
+    { name: 'Hörst du das?', text: 'Hörst du das? Hörst du das?' },
+    { name: 'Beat läuft', text: 'Der Beat läuft! Der Beat läuft!' },
+  ];
+
   /* Liefert eine tiefe Kopie des Presets oder null */
   function loadPreset(name) {
     const p = PRESETS[name];
@@ -205,6 +217,7 @@
     MAX_BPM: MAX_BPM,
     DEFAULT_BPM: DEFAULT_BPM,
     PRESETS: PRESETS,
+    VOX_PRESETS: VOX_PRESETS,
     createEmptyPattern: createEmptyPattern,
     clampBpm: clampBpm,
     toggleStep: toggleStep,
