@@ -1,6 +1,6 @@
-# BeatLab – Beat-Maker im Browser
+# BeatLab – Beat-Maker mit Vocals im Browser
 
-Step-Sequencer komplett im Browser: Alle Sounds (Kick, Snare, Clap, Hi-Hats, 808-Bass) werden live per **WebAudio API** synthetisiert — keine Samples, keine Abhängigkeiten.
+Step-Sequencer komplett im Browser. Alle Drums werden live per **WebAudio API** synthetisiert — plus eine **Vox-Spur** für eigene Aufnahmen oder computergenerierte Stimme. Keine Abhängigkeiten, kein Backend.
 
 ## Starten
 
@@ -10,13 +10,16 @@ Step-Sequencer komplett im Browser: Alle Sounds (Kick, Snare, Clap, Hi-Hats, 808
 
 ## Funktionen
 
-- **6 Spuren × 16 Steps** (1 Takt, 16tel-Noten), per Klick an/aus
-- **Transport**: Play/Stop (auch Leertaste), BPM 40–200, Swing 0–60 %, Lautstärke
-- **Presets**: Boom Bap, Trap, House, Techno
-- **Zufallsgenerator** und „Leeren"
-- **Patterns speichern/laden/löschen** (localStorage, überdauert Neustart)
-- **Playhead-Visualisierung** während der Wiedergabe
-- Timing über Lookahead-Scheduler (25 ms / 120 ms Vorlauf) — stabil trotz JS-Jitter
+- **9 Spuren × 16 Steps** (1 Takt, 16tel): Kick, Snare, Clap, Hi-Hat, Open Hi-Hat, Tom, Perc, 808-Bass, 🎤 Vox
+- **🎤 Vox – zwei Modi:**
+  - *Aufnehmen:* Mikrofon (getUserMedia + MediaRecorder) → Aufnahme wird als Sample auf den Vox-Steps abgespielt und bleibt gespeichert (localStorage). Mikrofon braucht HTTPS oder localhost.
+  - *Sprechen:* Text eingeben → die Stimme (SpeechSynthesis) liest die Wörter im Takt der aktiven Vox-Steps vor, mit Pitch- und Tempo-Regler.
+- **Transport:** Play/Stop (auch Leertaste), BPM 40–200, Swing 0–60 %, Lautstärke
+- **Pro Spur stummschalten** (Klick auf den Spur-Namen)
+- **FX:** Hall (Convolver-Reverb mit selbst erzeugtem Impuls), Wet-Regler; 808-Stimmung in Halbtönen (−12…+12)
+- **Presets:** Boom Bap, Trap, House, Techno; 🎲 Zufallsgenerator; Patterns speichern/laden/löschen (localStorage)
+- **⬇ WAV-Export:** rendert 2 Takte offline (OfflineAudioContext) und lädt eine echte `.wav`-Datei herunter (Vox-Aufnahme wird mit exportiert, Sprechmodus nicht)
+- Playhead-Visualisierung; Timing über Lookahead-Scheduler (25 ms / 120 ms Vorlauf)
 
 ## Dateien
 
@@ -24,9 +27,9 @@ Step-Sequencer komplett im Browser: Alle Sounds (Kick, Snare, Clap, Hi-Hats, 808
 |---|---|
 | `index.html` | Struktur |
 | `styles.css` | Dark/Neon-Theme, responsiv |
-| `logic.js` | Reine Logik (Pattern, Presets, Timing, Serialisierung) — UMD, per Node testbar |
-| `audio.js` | WebAudio-Engine: Synthese aller Sounds + Scheduler |
-| `app.js` | UI, Events, localStorage, Playhead |
+| `logic.js` | Reine Logik (Pattern, Presets, Timing, Vox-Helfer, Serialisierung) — UMD, per Node testbar |
+| `audio.js` | WebAudio: Sound-Primitives (live + offline), BeatEngine, Reverb, WAV-Encoder |
+| `app.js` | UI, Events, Aufnahme, Sprache, localStorage, Playhead, Export |
 | `logic.test.js` | Automatisierte Tests |
 
 ## Tests
@@ -35,6 +38,7 @@ Step-Sequencer komplett im Browser: Alle Sounds (Kick, Snare, Clap, Hi-Hats, 808
 node logic.test.js
 ```
 
-## Hinweis
+## Hinweise
 
-Der AudioContext startet erst beim ersten Klick auf Play (Browser-Policy: Audio braucht eine Nutzer-Geste).
+- Audio startet erst beim ersten Klick auf Play (Browser-Policy: Audio braucht eine Nutzer-Geste).
+- Mikrofon und SpeechSynthesis brauchen eine sichere Umgebung (HTTPS / localhost).
