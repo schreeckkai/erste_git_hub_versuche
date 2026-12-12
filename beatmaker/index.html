@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="dark">
   <title>BeatLab – Beat-Maker mit Vocals im Browser</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
   <div class="app">
@@ -54,7 +54,17 @@
           <option value="say">🗣 Sprechen</option>
           <option value="rec">🎙 Aufnahme</option>
         </select>
-        <select id="voxPresetSelect" aria-label="Vocal-Preset wählen"></select>
+        <select id="voxPresetSelect" aria-label="Vocal-Preset wählen">
+          <option value="">Vocal-Preset …</option>
+          <option value="0">Yo – Let's go</option>
+          <option value="1">Boom Shakalaka</option>
+          <option value="2">Drop the Bass</option>
+          <option value="3">Skrrt Skrrt</option>
+          <option value="4">Yeah Boy</option>
+          <option value="5">Los geht's</option>
+          <option value="6">Hörst du das?</option>
+          <option value="7">Beat läuft</option>
+        </select>
         <button id="recBtn" class="btn danger hidden" type="button">⏺ Aufnehmen</button>
         <span id="recStatus" class="status"></span>
         <input id="voxText" type="text" maxlength="200" placeholder="Satz, der im Takt gesprochen wird …" aria-label="Text für Sprechen-Modus">
@@ -75,8 +85,8 @@
     <p class="hint">Leertaste = Play/Stop · Klicke Steps an/aus · Klicke auf einen Spur-Namen zum Stummschalten · 16 Steps = 1 Takt</p>
   </div>
 
-  <script src="logic.js"></script>
-  <script src="audio.js"></script>
-  <script src="app.js"></script>
+  <script src="logic.js?v=4"></script>
+  <script src="audio.js?v=4"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>
