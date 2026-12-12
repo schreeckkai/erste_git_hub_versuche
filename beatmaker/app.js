@@ -252,6 +252,17 @@
     });
   }
 
+  function fillVoxPresets() {
+    const sel = $('#voxPresetSelect');
+    sel.innerHTML = '<option value="">Vocal-Preset …</option>';
+    L.VOX_PRESETS.forEach(function (p, i) {
+      const o = document.createElement('option');
+      o.value = String(i);
+      o.textContent = p.name;
+      sel.appendChild(o);
+    });
+  }
+
   function fillSavedSelect() {
     const sel = $('#savedSelect');
     sel.innerHTML = '<option value="">Gespeichert …</option>';
@@ -400,6 +411,14 @@
       syncVoxMode();
       save();
     });
+    $('#voxPresetSelect').addEventListener('change', function () {
+      const p = L.VOX_PRESETS[Number($('#voxPresetSelect').value)];
+      if (!p) return;
+      state.voxText = p.text;
+      $('#voxText').value = p.text;
+      wordIdx = 0;
+      save();
+    });
     $('#recBtn').addEventListener('click', toggleRecording);
     $('#voxText').addEventListener('input', function () {
       state.voxText = $('#voxText').value;
@@ -443,6 +462,7 @@
     buildGrid();
     renderGrid();
     fillPresetSelect();
+    fillVoxPresets();
     fillSavedSelect();
     syncControlsFromPattern();
     syncStudioControls();
