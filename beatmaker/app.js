@@ -151,17 +151,33 @@
     updatePlayBtn();
   }
 
+  /* Bevorzugt deutsche Stimme wählen, sonst erste verfügbare */
+  function pickVoice() {
+    if (!window.speechSynthesis) return null;
+    const vs = window.speechSynthesis.getVoices();
+    if (!vs.length) return null;
+    return vs.find(function (v) { return /^de/i.test(v.lang); }) || vs[0];
+  }
+
+  function speak(text) {
+    if (!window.speechSynthesis || !text) return false;
+    const u = new SpeechSynthesisUtterance(text);
+    u.pitch = state.voicePitch;
+    u.rate = state.voiceRate;
+    u.lang = 'de-DE';
+    const v = pickVoice();
+    if (v) u.voice = v;
+    window.speechSynthesis.speak(u);
+    return true;
+  }
+
   /* Pro Step: Vox-Sprechmodus anspringen */
   function onStep(s) {
     if (state.voxMode === 'say' && state.pattern.tracks.vox[s] && window.speechSynthesis) {
       const words = L.wordSplit(state.voxText);
       if (words.length) {
-        const u = new SpeechSynthesisUtterance(words[wordIdx % words.length]);
-        u.pitch = state.voicePitch;
-        u.rate = state.voiceRate;
-        u.lang = 'de-DE';
+        speak(words[wordIdx % words.length]);
         wordIdx++;
-        window.speechSynthesis.speak(u);
       }
     }
   }
@@ -239,6 +255,21 @@
     $('#voicePitch').parentElement.classList.toggle('hidden', !say);
     $('#voiceRate').parentElement.classList.toggle('hidden', !say);
     $('#recBtn').classList.toggle('hidden', say);
+    $('#testVoiceBtn').classList.toggle('hidden', !say);
+  }
+
+  /* Sprachausgabe prüfen und Stimmen "aufwärmen" (lädt asynchron) */
+  function initSpeech() {
+    if (!('speechSynthesis' in window)) {
+      setRecStatus('⚠ Sprachausgabe wird von diesem Browser nicht unterstützt – bitte Chrome oder Edge verwenden');
+      return;
+    }
+    const update = function () {
+      const n = window.speechSynthesis.getVoices().length;
+      setRecStatus('Stimme bereit (' + n + ' Stimmen verfügbar' + (pickVoice() ? ', Deutsch erkannt' : '') + ')');
+    };
+    window.speechSynthesis.onvoiceschanged = update;
+    update();
   }
 
   /* ---------- Presets & Gespeicherte Patterns ---------- */
@@ -426,6 +457,11 @@
       save();
     });
     $('#recBtn').addEventListener('click', toggleRecording);
+    $('#testVoiceBtn').addEventListener('click', function () {
+      const words = L.wordSplit(state.voxText);
+      const ok = speak(words.length ? words.join(' ') : (L.VOX_PRESETS[0].text));
+      setRecStatus(ok ? '▶ Spricht … (Systemlautstärke prüfen!)' : '⚠ Keine Sprachausgabe verfügbar');
+    });
     $('#voxText').addEventListener('input', function () {
       state.voxText = $('#voxText').value;
       wordIdx = 0;
@@ -474,6 +510,7 @@
     syncStudioControls();
     bindControls();
     updatePlayBtn();
+    initSpeech();
     restoreRecording();
     requestAnimationFrame(raf);
   }
