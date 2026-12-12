@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>FocusBoard – Dein Tagesplaner</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">◎</span>
+        <div>
+          <h1>FocusBoard</h1>
+          <p id="todayDate" class="subtitle"></p>
+        </div>
+      </div>
+      <div class="streak" id="streakBadge" title="Tage in Folge mit mindestens einer erledigten Aufgabe">
+        <span class="flame" aria-hidden="true">🔥</span>
+        <span><strong id="streakCount">0</strong> Tage Serie</span>
+      </div>
+    </header>
+
+    <nav class="tabs" aria-label="Ansichten">
+      <button class="tab active" data-view="today" type="button">Heute</button>
+      <button class="tab" data-view="focus" type="button">Fokus-Timer</button>
+      <button class="tab" data-view="stats" type="button">Statistik</button>
+    </nav>
+
+    <!-- Ansicht: Heute -->
+    <section id="view-today" class="view active" aria-label="Aufgaben heute">
+      <div class="progress-card">
+        <div class="ring-wrap">
+          <svg viewBox="0 0 120 120" class="ring" aria-hidden="true">
+            <circle class="ring-bg" cx="60" cy="60" r="52"></circle>
+            <circle class="ring-fg" id="progressFg" cx="60" cy="60" r="52"></circle>
+          </svg>
+          <span class="ring-pct" id="ringPct">0%</span>
+        </div>
+        <div class="progress-info">
+          <strong id="progressText">0 von 0 erledigt</strong>
+          <p id="progressHint"></p>
+        </div>
+      </div>
+
+      <form id="taskForm" class="task-form" autocomplete="off">
+        <input id="taskInput" type="text" maxlength="120" placeholder="Neue Aufgabe eingeben …" aria-label="Neue Aufgabe">
+        <div class="prio-picker" role="radiogroup" aria-label="Priorität wählen">
+          <button type="button" class="prio high" data-prio="high" title="Hohe Priorität" aria-label="Hohe Priorität"></button>
+          <button type="button" class="prio medium active" data-prio="medium" title="Mittlere Priorität" aria-label="Mittlere Priorität"></button>
+          <button type="button" class="prio low" data-prio="low" title="Niedrige Priorität" aria-label="Niedrige Priorität"></button>
+        </div>
+        <button type="submit" class="add-btn">+ Hinzufügen</button>
+      </form>
+
+      <div class="filters" id="filters" role="group" aria-label="Filter">
+        <button class="chip active" data-filter="all" type="button">Alle</button>
+        <button class="chip" data-filter="open" type="button">Offen</button>
+        <button class="chip" data-filter="done" type="button">Erledigt</button>
+      </div>
+
+      <ul id="taskList" class="task-list"></ul>
+      <p id="emptyState" class="empty">Noch keine Aufgaben – füge oben deine erste hinzu. ✨</p>
+    </section>
+
+    <!-- Ansicht: Fokus-Timer -->
+    <section id="view-focus" class="view" aria-label="Fokus-Timer">
+      <div class="timer-card">
+        <div class="mode-switch" role="group" aria-label="Modus wählen">
+          <button class="mode active" data-mode="focus" type="button">Fokus · 25 min</button>
+          <button class="mode" data-mode="short" type="button">Kurze Pause · 5 min</button>
+          <button class="mode" data-mode="long" type="button">Lange Pause · 15 min</button>
+        </div>
+        <div class="timer-wrap">
+          <svg viewBox="0 0 260 260" class="timer-svg" aria-hidden="true">
+            <circle class="timer-bg" cx="130" cy="130" r="110"></circle>
+            <circle class="timer-fg" id="timerFg" cx="130" cy="130" r="110"></circle>
+          </svg>
+          <div class="timer-display" id="timerDisplay">25:00</div>
+        </div>
+        <div class="timer-controls">
+          <button id="timerStart" class="btn primary" type="button">Start</button>
+          <button id="timerReset" class="btn" type="button">Zurücksetzen</button>
+        </div>
+        <p class="timer-note">Heute <strong id="sessionsToday">0</strong> Fokus-Sessions abgeschlossen</p>
+      </div>
+    </section>
+
+    <!-- Ansicht: Statistik -->
+    <section id="view-stats" class="view" aria-label="Statistik">
+      <div class="stat-grid">
+        <div class="stat-card"><span class="stat-num" id="statTotal">0</span><span class="stat-label">Aufgaben gesamt</span></div>
+        <div class="stat-card"><span class="stat-num" id="statDone">0</span><span class="stat-label">Erledigt</span></div>
+        <div class="stat-card"><span class="stat-num" id="statStreak">0</span><span class="stat-label">Aktuelle Serie</span></div>
+        <div class="stat-card"><span class="stat-num" id="statBest">0</span><span class="stat-label">Beste Serie</span></div>
+      </div>
+      <div class="chart-card">
+        <h2>Erledigte Aufgaben – letzte 7 Tage</h2>
+        <canvas id="weekChart"></canvas>
+      </div>
+    </section>
+  </div>
+
+  <canvas id="confetti" aria-hidden="true"></canvas>
+
+  <script src="logic.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
