@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>BeatLab – Beat-Maker im Browser</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">🥁</span>
+        <div>
+          <h1>BeatLab</h1>
+          <p class="subtitle">Beat-Maker – komplett im Browser, alles wird live per WebAudio erzeugt</p>
+        </div>
+      </div>
+      <div class="transport">
+        <button id="playBtn" class="play-btn" type="button" aria-label="Play / Stop">▶</button>
+        <div class="ctl">
+          <label for="bpm">BPM <strong id="bpmVal">95</strong></label>
+          <input id="bpm" type="range" min="40" max="200" step="1" value="95">
+        </div>
+        <div class="ctl">
+          <label for="swing">Swing <strong id="swingVal">0%</strong></label>
+          <input id="swing" type="range" min="0" max="60" step="1" value="0">
+        </div>
+        <div class="ctl">
+          <label for="volume">Lautstärke</label>
+          <input id="volume" type="range" min="0" max="100" step="1" value="80">
+        </div>
+      </div>
+    </header>
+
+    <div class="pattern-bar">
+      <select id="presetSelect" aria-label="Preset wählen"></select>
+      <button id="loadPreset" class="btn" type="button">Preset laden</button>
+      <button id="randomBtn" class="btn" type="button">🎲 Zufall</button>
+      <button id="clearBtn" class="btn danger" type="button">Leeren</button>
+      <span class="spacer"></span>
+      <input id="saveName" type="text" maxlength="30" placeholder="Pattern-Name …" aria-label="Pattern-Name">
+      <button id="saveBtn" class="btn" type="button">Speichern</button>
+      <select id="savedSelect" aria-label="Gespeicherte Patterns"></select>
+      <button id="loadSaved" class="btn" type="button">Laden</button>
+      <button id="deleteSaved" class="btn danger" type="button">Löschen</button>
+    </div>
+
+    <div class="grid" id="grid"></div>
+
+    <p class="hint">Leertaste = Play/Stop · Klicke auf die Steps zum An/Aus · 16 Steps = 1 Takt (16tel-Noten)</p>
+  </div>
+
+  <script src="logic.js"></script>
+  <script src="audio.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
