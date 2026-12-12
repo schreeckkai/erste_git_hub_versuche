@@ -7,14 +7,17 @@
   'use strict';
 
   const STEPS = 16;
-  const TRACKS = ['kick', 'snare', 'clap', 'hihat', 'openhat', 'bass'];
+  const TRACKS = ['kick', 'snare', 'clap', 'hihat', 'openhat', 'tom', 'perc', 'bass', 'vox'];
   const TRACK_LABELS = {
     kick: 'Kick',
     snare: 'Snare',
     clap: 'Clap',
     hihat: 'Hi-Hat',
     openhat: 'Open Hi-Hat',
+    tom: 'Tom',
+    perc: 'Perc',
     bass: '808 Bass',
+    vox: '🎤 Vox',
   };
   const MIN_BPM = 40;
   const MAX_BPM = 300;
@@ -81,6 +84,16 @@
 
   function nextStep(step) { return (step + 1) % STEPS; }
 
+  /* Text in Wörter splitten (für den Sprech-Modus der Vox-Spur) */
+  function wordSplit(text) {
+    return String(text || '').split(/\s+/).filter(function (w) { return w.length > 0; });
+  }
+
+  /* Frequenz nach Halbtonschritten: base * 2^(semi/12) */
+  function semiToFreq(base, semi) {
+    return base * Math.pow(2, (Number(semi) || 0) / 12);
+  }
+
   /* ===== Presets ===== */
   const PRESETS = {
     'Boom Bap': {
@@ -91,7 +104,10 @@
         clap: r('....x.......x...'),
         hihat: r('x.x.x.x.x.x.x.x.'),
         openhat: r('..........x.....'),
+        tom: r('................'),
+        perc: r('................'),
         bass: r('x.......x.......'),
+        vox: r('................'),
       },
     },
     'Trap': {
@@ -102,7 +118,10 @@
         clap: r('....x.......x...'),
         hihat: r('x.x.x.x.xxxxxxx.'),
         openhat: r('........x.......'),
+        tom: r('................'),
+        perc: r('............x...'),
         bass: r('x..x........x...'),
+        vox: r('................'),
       },
     },
     'House': {
@@ -113,7 +132,10 @@
         clap: r('....x.......x...'),
         hihat: r('x.x.x.x.x.x.x.x.'),
         openhat: r('..x...x...x...x.'),
+        tom: r('................'),
+        perc: r('..x...x...x...x.'),
         bass: r('x...x...x...x...'),
+        vox: r('................'),
       },
     },
     'Techno': {
@@ -124,7 +146,10 @@
         clap: r('...............x'),
         hihat: r('xxxxxxxxxxxxxxxx'),
         openhat: r('..x...x...x...x.'),
+        tom: r('.............xx.'),
+        perc: r('x.x.x.x.x.x.x.x.'),
         bass: r('x.......x.......'),
+        vox: r('................'),
       },
     },
   };
@@ -139,6 +164,7 @@
   function isValidPattern(p) {
     if (!p || typeof p !== 'object') return false;
     if (!p.tracks || typeof p.tracks !== 'object') return false;
+    // alle bekannten Spuren müssen als 16er-Array vorliegen
     for (let i = 0; i < TRACKS.length; i++) {
       const row = p.tracks[TRACKS[i]];
       if (!Array.isArray(row) || row.length !== STEPS) return false;
@@ -150,15 +176,24 @@
     return JSON.stringify({ bpm: clampBpm(pattern.bpm), tracks: pattern.tracks });
   }
 
-  /* Aus JSON-String ein validiertes Pattern; bei ungültig -> null */
+  /* Aus JSON-String ein Pattern; fehlende Spuren (z. B. ältere Versionen) werden
+     mit leeren Zeilen aufgefüllt, ungültige Eingaben -> null */
   function deserialize(json) {
     let p;
     try { p = JSON.parse(json); } catch (e) { return null; }
-    if (!isValidPattern(p)) return null;
+    if (!p || typeof p !== 'object' || !p.tracks || typeof p.tracks !== 'object') return null;
     const tracks = {};
+    let anyValid = false;
     TRACKS.forEach(function (t) {
-      tracks[t] = p.tracks[t].map(function (v) { return !!v; });
+      const row = p.tracks[t];
+      if (Array.isArray(row) && row.length === STEPS) {
+        tracks[t] = row.map(function (v) { return !!v; });
+        anyValid = true;
+      } else {
+        tracks[t] = emptyRow();
+      }
     });
+    if (!anyValid) return null;
     return { bpm: clampBpm(p.bpm), tracks: tracks };
   }
 
@@ -180,6 +215,8 @@
     stepDuration: stepDuration,
     stepTime: stepTime,
     nextStep: nextStep,
+    wordSplit: wordSplit,
+    semiToFreq: semiToFreq,
     loadPreset: loadPreset,
     isValidPattern: isValidPattern,
     serialize: serialize,
